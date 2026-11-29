@@ -4,20 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    // ========================================
+    // =========================================
     // MENAMPILKAN HALAMAN CHECKOUT
-    // ========================================
+    // =========================================
 
     public function create(Product $product): View
     {
@@ -37,9 +37,9 @@ class OrderController extends Controller
     }
 
 
-    // ========================================
-    // MENYIMPAN TRANSAKSI PEMBELIAN
-    // ========================================
+    // =========================================
+    // MENYIMPAN PESANAN DAN KODE PEMBAYARAN
+    // =========================================
 
     public function store(
         Request $request,
@@ -58,22 +58,22 @@ class OrderController extends Controller
             $data
         ) {
 
+            // Mengunci produk agar stok tidak dibeli bersamaan
+            // melebihi jumlah yang tersedia.
             $lockedProduct = Product::whereKey($product->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedProduct->status !== 'approved') {
+            if (
+                $lockedProduct->status !== 'approved' ||
+                $lockedProduct->stock < $data['jumlah']
+            ) {
                 throw ValidationException::withMessages([
-                    'produk' => 'Produk tidak tersedia.',
+                    'produk' => 'Produk tidak tersedia atau stok tidak mencukupi.',
                 ]);
             }
 
-            if ($lockedProduct->stock < $data['jumlah']) {
-                throw ValidationException::withMessages([
-                    'jumlah' => 'Stok produk tidak mencukupi.',
-                ]);
-            }
-
+            // Mencegah pembelian produk milik sendiri.
             if (
                 (int) $lockedProduct->user_id ===
                 (int) $request->user()->id
@@ -87,10 +87,10 @@ class OrderController extends Controller
             $jumlah = (int) $data['jumlah'];
             $subtotal = $harga * $jumlah;
 
+            // Membuat pesanan.
             $order = Order::create([
                 'kode' => 'SKN-' . now()->format('YmdHis')
                     . '-' . Str::upper(Str::random(5)),
-
                 'user_id' => $request->user()->id,
                 'total_harga' => $subtotal,
                 'status' => Order::MENUNGGU_PEMBAYARAN,
@@ -98,6 +98,7 @@ class OrderController extends Controller
                 'alamat_pengiriman' => $data['alamat_pengiriman'],
             ]);
 
+            // Menyimpan detail barang yang dipesan.
             OrderItem::create([
                 'order_id' => $order->id,
                 'product_id' => $lockedProduct->id,
@@ -108,6 +109,20 @@ class OrderController extends Controller
                 'subtotal' => $subtotal,
             ]);
 
+            // Membuat kode pembayaran simulasi untuk transfer.
+            if ($data['metode_pembayaran'] === 'transfer') {
+
+                Payment::create([
+                    'order_id' => $order->id,
+                    'kode' => 'PAY-' . now()->format('ymd')
+                        . '-' . Str::upper(Str::random(8)),
+                    'metode_pembayaran' => 'transfer',
+                    'nominal' => $subtotal,
+                    'status' => Payment::MENUNGGU_PEMBAYARAN,
+                ]);
+            }
+
+            // Mengurangi stok produk.
             $lockedProduct->decrement('stock', $jumlah);
 
             return $order;
@@ -122,96 +137,102 @@ class OrderController extends Controller
     }
 
 
-    // ========================================
-    // UPLOAD BUKTI PEMBAYARAN TRANSFER
-    // ========================================
+    // =========================================
+    // PEMBELI MENGAJUKAN VERIFIKASI PEMBAYARAN
+    // =========================================
 
-    public function uploadBukti(
+    public function ajukanPembayaran(
         Request $request,
         Order $order
     ): RedirectResponse {
 
+        // Memastikan pesanan merupakan milik Pembeli.
         abort_unless(
             (int) $order->user_id === (int) $request->user()->id,
-            403
+            403,
+            'Kamu tidak memiliki akses ke pesanan ini.'
         );
 
-        $data = $request->validate([
-            'bukti_pembayaran' => [
-                'required',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:2048',
-            ],
-        ]);
+        DB::transaction(function () use ($order) {
 
-        $newPath = null;
+            // Mengunci data pesanan.
+            $lockedOrder = Order::whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        try {
-
-            $newPath = $data['bukti_pembayaran']
-                ->store('bukti-pembayaran', 'public');
-
-            if (!$newPath) {
-                throw new \RuntimeException(
-                    'Gagal menyimpan bukti pembayaran.'
-                );
-            }
-
-            $oldPath = DB::transaction(function () use (
-                $order,
-                $newPath
+            // Memastikan metode pembayaran adalah transfer.
+            if (
+                $lockedOrder->metode_pembayaran !== 'transfer' ||
+                $lockedOrder->status !== Order::MENUNGGU_PEMBAYARAN
             ) {
-
-                $lockedOrder = Order::whereKey($order->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                if (
-                    $lockedOrder->metode_pembayaran !== 'transfer' ||
-                    $lockedOrder->status !== Order::MENUNGGU_PEMBAYARAN
-                ) {
-                    throw ValidationException::withMessages([
-                        'pembayaran' => 'Pesanan tidak dapat menerima bukti pembayaran.',
-                    ]);
-                }
-
-                $oldPath = $lockedOrder->bukti_pembayaran;
-
-                $lockedOrder->update([
-                    'bukti_pembayaran' => $newPath,
+                throw ValidationException::withMessages([
+                    'pembayaran' => 'Pesanan tidak dapat diajukan untuk pembayaran.',
                 ]);
-
-                return $oldPath;
-            });
-
-            if ($oldPath) {
-                Storage::disk('public')->delete($oldPath);
             }
 
-        } catch (\Throwable $e) {
+            // Mengambil dan mengunci data pembayaran.
+            $payment = Payment::where('order_id', $lockedOrder->id)
+                ->lockForUpdate()
+                ->first();
 
-            if ($newPath) {
-                Storage::disk('public')->delete($newPath);
+            if (!$payment) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => 'Data pembayaran tidak ditemukan.',
+                ]);
             }
 
-            throw $e;
-        }
+            // Pembayaran yang sudah berhasil tidak dapat diajukan ulang.
+            if ($payment->status === Payment::DIBAYAR) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => 'Pembayaran sudah diverifikasi.',
+                ]);
+            }
+
+            // Mencegah pengajuan pembayaran berulang.
+            if ($payment->status === Payment::MENUNGGU_VERIFIKASI) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => 'Pembayaran sedang menunggu verifikasi Admin.',
+                ]);
+            }
+
+            // Hanya pembayaran baru atau pembayaran yang ditolak
+            // yang boleh diajukan.
+            if (!in_array($payment->status, [
+                Payment::MENUNGGU_PEMBAYARAN,
+                Payment::DITOLAK,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => 'Status pembayaran tidak dapat diajukan.',
+                ]);
+            }
+
+            // Mengirim ulang pengajuan pembayaran.
+            $payment->update([
+                'status' => Payment::MENUNGGU_VERIFIKASI,
+                'diajukan_pada' => now(),
+                'diverifikasi_pada' => null,
+                'diverifikasi_oleh' => null,
+                'catatan' => null,
+            ]);
+        });
 
         return back()->with(
             'success',
-            'Bukti pembayaran berhasil diunggah dan menunggu verifikasi Admin.'
+            'Pengajuan pembayaran berhasil dikirim. Silakan menunggu verifikasi Admin.'
         );
     }
 
 
-    // ========================================
+    // =========================================
     // MENAMPILKAN RIWAYAT PEMBELIAN
-    // ========================================
+    // =========================================
 
     public function index(Request $request): View
     {
-        $orders = Order::with('items')
+        $orders = Order::with([
+            'items',
+            'payment',
+        ])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate(10);
@@ -220,15 +241,16 @@ class OrderController extends Controller
     }
 
 
-    // ========================================
+    // =========================================
     // KONFIRMASI BARANG SUDAH DITERIMA
-    // ========================================
+    // =========================================
 
     public function konfirmasiDiterima(
         Request $request,
         Order $order
     ): RedirectResponse {
 
+        // Memastikan pesanan milik Pembeli yang login.
         abort_unless(
             (int) $order->user_id === (int) $request->user()->id,
             403,
@@ -241,37 +263,20 @@ class OrderController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            // Pesanan hanya dapat diselesaikan setelah dikirim.
             if ($lockedOrder->status !== Order::DIKIRIM) {
                 throw ValidationException::withMessages([
                     'pesanan' => 'Pesanan belum dikirim atau sudah selesai.',
                 ]);
             }
 
-            if (!in_array(
-                $lockedOrder->metode_pembayaran,
-                ['transfer', 'cod'],
-                true
-            )) {
-                throw ValidationException::withMessages([
-                    'pembayaran' => 'Metode pembayaran tidak valid.',
-                ]);
-            }
-
-            // Transfer wajib sudah diverifikasi Admin.
-            if (
-                $lockedOrder->metode_pembayaran === 'transfer' &&
-                !$lockedOrder->dibayar_pada
-            ) {
-                throw ValidationException::withMessages([
-                    'pembayaran' => 'Pembayaran transfer belum diverifikasi Admin.',
-                ]);
-            }
-
-            // COD dibayar ketika barang diterima.
+            // Menyelesaikan transaksi.
             $lockedOrder->update([
                 'status' => Order::SELESAI,
+
                 'diterima_pada' => now(),
 
+                // COD dibayar saat barang diterima.
                 'dibayar_pada' =>
                     $lockedOrder->metode_pembayaran === 'cod'
                         ? now()

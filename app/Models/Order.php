@@ -5,14 +5,24 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
+    // =========================================
+    // KONSTANTA STATUS PESANAN
+    // =========================================
+
     public const MENUNGGU_PEMBAYARAN = 'menunggu_pembayaran';
     public const DIBAYAR = 'dibayar';
     public const DIKIRIM = 'dikirim';
     public const SELESAI = 'selesai';
     public const DIBATALKAN = 'dibatalkan';
+
+
+    // =========================================
+    // KOLOM YANG DAPAT DIISI
+    // =========================================
 
     protected $fillable = [
         'kode',
@@ -26,6 +36,11 @@ class Order extends Model
         'diterima_pada',
     ];
 
+
+    // =========================================
+    // CASTING DATA
+    // =========================================
+
     protected function casts(): array
     {
         return [
@@ -35,21 +50,40 @@ class Order extends Model
         ];
     }
 
-    // Relasi ke akun pembeli
+
+    // =========================================
+    // RELASI DENGAN PEMBELI
+    // =========================================
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    // Alias relasi pembeli
+
+    // Alias relasi untuk kebutuhan halaman Penjual.
     public function pembeli(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    // Relasi ke detail pesanan
+
+    // =========================================
+    // RELASI DENGAN DETAIL PESANAN
+    // =========================================
+
     public function items(): HasMany
     {
-        return $this->hasMany(OrderItem::class);
+        return $this->hasMany(OrderItem::class, 'order_id');
+    }
+
+
+    // =========================================
+    // RELASI DENGAN PEMBAYARAN
+    // =========================================
+
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class, 'order_id');
     }
 }

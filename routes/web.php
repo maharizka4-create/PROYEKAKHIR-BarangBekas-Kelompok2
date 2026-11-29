@@ -49,7 +49,10 @@ Route::middleware('auth')->group(function () {
         ->name('dashboard');
 
 
+    // ========================================
     // PROFIL
+    // ========================================
+
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
@@ -84,6 +87,7 @@ Route::middleware('auth')->group(function () {
             Route::resource('categories', CategoryController::class)
                 ->except(['show', 'create']);
 
+            // VERIFIKASI PRODUK
             Route::get('/verifikasi', [VerifikasiController::class, 'index'])
                 ->name('verifikasi.index');
 
@@ -96,10 +100,14 @@ Route::middleware('auth')->group(function () {
             Route::resource('products', AdminProductController::class)
                 ->only(['index', 'show']);
 
+            // LAPORAN
             Route::get('/laporan', [LaporanController::class, 'index'])
                 ->name('laporan.index');
 
-            // Verifikasi pembayaran
+            // ========================================
+            // VERIFIKASI PEMBAYARAN
+            // ========================================
+
             Route::get('/pembayaran', [PembayaranController::class, 'index'])
                 ->name('pembayaran.index');
 
@@ -125,9 +133,11 @@ Route::middleware('auth')->group(function () {
 
             Route::resource('products', ProductController::class);
 
+            // PESANAN MASUK
             Route::get('/orders', [PenjualOrderController::class, 'index'])
                 ->name('orders.index');
 
+            // PROSES PENGIRIMAN
             Route::patch('/orders/{order}/kirim', [PenjualOrderController::class, 'kirim'])
                 ->name('orders.kirim');
         });
@@ -156,9 +166,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/pesanan', [OrderController::class, 'index'])
                 ->name('orders.index');
 
-            // UPLOAD BUKTI TRANSFER
-            Route::post('/pesanan/{order}/bukti-pembayaran', [OrderController::class, 'uploadBukti'])
-                ->name('orders.bukti');
+            // AJUKAN VERIFIKASI PEMBAYARAN
+            Route::patch('/pesanan/{order}/ajukan-pembayaran', [OrderController::class, 'ajukanPembayaran'])
+                ->name('orders.ajukan-pembayaran');
 
             // KONFIRMASI BARANG DITERIMA
             Route::patch('/pesanan/{order}/diterima', [OrderController::class, 'konfirmasiDiterima'])
