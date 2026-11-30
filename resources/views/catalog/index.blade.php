@@ -662,7 +662,7 @@
                             @php
                                 $fotoUrl = filter_var($product->image, FILTER_VALIDATE_URL)
                                     ? $product->image
-                                    : \\Illuminate\\Support\\Facades\\Storage::disk('supabase')->url($product->image);
+                                    : \Illuminate\Support\Facades\Storage::disk('supabase')->url($product->image);
                             @endphp
 
                             <img
