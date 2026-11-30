@@ -659,19 +659,21 @@
                     <div class="product-image">
 
                         @if ($product->image)
+                            @php
+                                $fotoUrl = filter_var($product->image, FILTER_VALIDATE_URL)
+                                    ? $product->image
+                                    : \\Illuminate\\Support\\Facades\\Storage::disk('supabase')->url($product->image);
+                            @endphp
 
                             <img
-                                src="{{ filter_var($product->image, FILTER_VALIDATE_URL)
-                                    ? $product->image
-                                    : asset('storage/' . $product->image) }}"
+                                src="{{ $fotoUrl }}"
                                 alt="{{ $product->name }}"
                                 loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                             >
-
+                            <span style="display:none;">Foto tidak dapat dimuat</span>
                         @else
-
                             <span>Foto belum tersedia</span>
-
                         @endif
 
                     </div>

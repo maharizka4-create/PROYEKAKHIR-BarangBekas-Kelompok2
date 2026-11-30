@@ -42,8 +42,12 @@ class ProductController extends Controller
         $data['user_id'] = $request->user()->id;
         $data['status'] = Product::MENUNGGU;
 
+        // Upload foto ke Supabase Storage
         if ($request->hasFile('foto')) {
-            $data['image'] = $request->file('foto')->store('products', 'public');
+            $data['image'] = Storage::disk('supabase')->putFile(
+                'products',
+                $request->file('foto')
+            );
         }
 
         Product::create($data);
@@ -71,59 +75,63 @@ class ProductController extends Controller
         return view('penjual.products.edit', compact('product', 'categories'));
     }
 
-        // Update produk
-        public function update(Request $request, Product $product): RedirectResponse
-        {
-            $this->authorizeOwner($request, $product);
-    
-            $validated = $this->validasi($request);
-            $data = $this->mapData($validated);
-    
-            $fotoLama = $product->image;
-    
-            if ($request->hasFile('foto')) {
-                $data['image'] = $request->file('foto')->store('products', 'public');
-            }
-    
-            // Setelah diedit, barang diperiksa ulang oleh admin
-            $data['status'] = Product::MENUNGGU;
-            $data['alasan_penolakan'] = null;
-    
-            $product->update($data);
-    
-            // Hapus foto lama setelah perubahan berhasil disimpan.
-            if ($request->hasFile('foto') && $fotoLama) {
-                Storage::disk('public')->delete($fotoLama);
-            }
-    
+    // Update produk
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $this->authorizeOwner($request, $product);
+
+        $validated = $this->validasi($request);
+        $data = $this->mapData($validated);
+
+        $fotoLama = $product->image;
+
+        // Upload foto baru ke Supabase
+        if ($request->hasFile('foto')) {
+            $data['image'] = Storage::disk('supabase')->putFile(
+                'products',
+                $request->file('foto')
+            );
+        }
+
+        // Setelah diedit, barang diperiksa ulang oleh admin
+        $data['status'] = Product::MENUNGGU;
+        $data['alasan_penolakan'] = null;
+
+        $product->update($data);
+
+        // Hapus foto lama jika foto baru berhasil diunggah
+        if ($request->hasFile('foto') && $fotoLama) {
+            Storage::disk('supabase')->delete($fotoLama);
+        }
+
+        return redirect()
+            ->route('penjual.products.index')
+            ->with('success', 'Barang berhasil diperbarui dan menunggu persetujuan Admin.');
+    }
+
+    // Hapus produk
+    public function destroy(Request $request, Product $product): RedirectResponse
+    {
+        $this->authorizeOwner($request, $product);
+
+        // Barang yang pernah dipesan tidak boleh dihapus
+        if (OrderItem::where('product_id', $product->id)->exists()) {
             return redirect()
                 ->route('penjual.products.index')
-                ->with('success', 'Barang berhasil diperbarui dan menunggu persetujuan Admin.');
+                ->with('error', 'Barang ini sudah pernah dipesan sehingga tidak bisa dihapus.');
         }
-    
-        // Hapus produk
-        public function destroy(Request $request, Product $product): RedirectResponse
-        {
-            $this->authorizeOwner($request, $product);
-    
-            // Barang yang pernah dipesan tidak boleh dihapus,
-            // supaya riwayat pesanan tetap utuh.
-            if (OrderItem::where('product_id', $product->id)->exists()) {
-                return redirect()
-                    ->route('penjual.products.index')
-                    ->with('error', 'Barang ini sudah pernah dipesan sehingga tidak bisa dihapus.');
-            }
-    
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
-            }
-    
-            $product->delete();
-    
-            return redirect()
-                ->route('penjual.products.index')
-                ->with('success', 'Barang berhasil dihapus.');
+
+        // Hapus foto dari Supabase
+        if ($product->image) {
+            Storage::disk('supabase')->delete($product->image);
         }
+
+        $product->delete();
+
+        return redirect()
+            ->route('penjual.products.index')
+            ->with('success', 'Barang berhasil dihapus.');
+    }
 
     // Validasi input form
     private function validasi(Request $request): array
@@ -143,7 +151,7 @@ class ProductController extends Controller
         ]);
     }
 
-    // Sesuaikan nama input form dengan kolom database.
+    // Sesuaikan nama input form dengan kolom database
     private function mapData(array $validated): array
     {
         return [
@@ -156,7 +164,7 @@ class ProductController extends Controller
         ];
     }
 
-    // Pastikan produk milik penjual yang sedang login.
+    // Pastikan produk milik penjual yang sedang login
     private function authorizeOwner(Request $request, Product $product): void
     {
         abort_unless(
