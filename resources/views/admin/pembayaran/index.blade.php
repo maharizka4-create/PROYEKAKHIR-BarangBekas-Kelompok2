@@ -20,6 +20,12 @@
         @endif
 
         {{-- NOTIFIKASI ERROR --}}
+        @if (session('error'))
+            <div class="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+                {{ session('error') }}
+            </div>
+        @endif
+
         @if ($errors->any())
             <div class="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
                 <p class="font-semibold">Terjadi kesalahan:</p>
@@ -67,6 +73,14 @@
                         @if ($status === 'menunggu_verifikasi')
                             <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-800">
                                 Menunggu Verifikasi
+                            </span>
+                        @elseif ($status === 'dibayar')
+                            <span class="inline-flex rounded-full bg-green-100 px-4 py-2 text-sm font-semibold text-green-800">
+                                Disetujui
+                            </span>
+                        @elseif ($status === 'ditolak')
+                            <span class="inline-flex rounded-full bg-red-100 px-4 py-2 text-sm font-semibold text-red-800">
+                                Ditolak
                             </span>
                         @endif
                     </div>
@@ -200,10 +214,11 @@
                             {{-- TOMBOL SETUJUI --}}
                             <form
                                 method="POST"
-                                action="{{ url('/admin/pembayaran/' . $order->id . '/setujui') }}"
+                                action="{{ route('admin.pembayaran.setujui', $order->id) }}"
                                 onsubmit="return confirm('Apakah kamu yakin ingin menyetujui pembayaran ini?')"
                             >
                                 @csrf
+                                @method('PATCH')
 
                                 <button
                                     type="submit"
@@ -216,11 +231,12 @@
                             {{-- FORM TOLAK --}}
                             <form
                                 method="POST"
-                                action="{{ url('/admin/pembayaran/' . $order->id . '/tolak') }}"
+                                action="{{ route('admin.pembayaran.tolak', $order->id) }}"
                                 class="mt-4 space-y-4"
                                 onsubmit="return confirm('Apakah kamu yakin ingin menolak pembayaran ini?')"
                             >
                                 @csrf
+                                @method('PATCH')
 
                                 <div>
                                     <label
