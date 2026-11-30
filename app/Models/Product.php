@@ -24,6 +24,7 @@ class Product extends Model
         'condition',
         'image',
         'status',
+        'alasan_penolakan',
     ];
 
     public function penjual(): BelongsTo

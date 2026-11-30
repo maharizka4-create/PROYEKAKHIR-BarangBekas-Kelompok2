@@ -86,4 +86,23 @@ class Order extends Model
     {
         return $this->hasOne(Payment::class, 'order_id');
     }
+    // Pesanan siap dikirim: transfer yang sudah diverifikasi,
+    // atau COD (dibayar saat barang diterima)
+    public function scopeSiapDikirim($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('status', self::DIBAYAR)
+            ->orWhere(function ($cod) {
+                $cod->where('metode_pembayaran', 'cod')
+                    ->where('status', self::MENUNGGU_PEMBAYARAN);
+            });
+        });
+    }
+
+    public function isSiapDikirim(): bool
+    {
+        return $this->status === self::DIBAYAR
+            || ($this->metode_pembayaran === 'cod'
+                && $this->status === self::MENUNGGU_PEMBAYARAN);
+    }
 }

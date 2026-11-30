@@ -117,11 +117,9 @@
                                         @csrf
                                         @method('PATCH')
 
-                                        <textarea name="alasan_penolakan"
-                                                  rows="2"
-                                                  required
-                                                  maxlength="500"
-                                                  placeholder="Tulis alasan penolakan..."
+                                        <textarea name="alasan_penolakan" rows="2" required
+                                                  minlength="10" maxlength="500"
+                                                  placeholder="Tulis alasan penolakan (minimal 10 karakter)..."
                                                   class="w-56 rounded-md border-coklat-300 focus:border-coklat-500 focus:ring-coklat-500 text-sm"></textarea>
 
                                         <div>

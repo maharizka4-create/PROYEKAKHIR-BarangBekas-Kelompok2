@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Category;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -70,49 +71,59 @@ class ProductController extends Controller
         return view('penjual.products.edit', compact('product', 'categories'));
     }
 
-    // Update produk
-    public function update(Request $request, Product $product): RedirectResponse
-    {
-        $this->authorizeOwner($request, $product);
-
-        $validated = $this->validasi($request);
-        $data = $this->mapData($validated);
-
-        $fotoLama = $product->image;
-
-        if ($request->hasFile('foto')) {
-            $data['image'] = $request->file('foto')->store('products', 'public');
+        // Update produk
+        public function update(Request $request, Product $product): RedirectResponse
+        {
+            $this->authorizeOwner($request, $product);
+    
+            $validated = $this->validasi($request);
+            $data = $this->mapData($validated);
+    
+            $fotoLama = $product->image;
+    
+            if ($request->hasFile('foto')) {
+                $data['image'] = $request->file('foto')->store('products', 'public');
+            }
+    
+            // Setelah diedit, barang diperiksa ulang oleh admin
+            $data['status'] = Product::MENUNGGU;
+            $data['alasan_penolakan'] = null;
+    
+            $product->update($data);
+    
+            // Hapus foto lama setelah perubahan berhasil disimpan.
+            if ($request->hasFile('foto') && $fotoLama) {
+                Storage::disk('public')->delete($fotoLama);
+            }
+    
+            return redirect()
+                ->route('penjual.products.index')
+                ->with('success', 'Barang berhasil diperbarui dan menunggu persetujuan Admin.');
         }
-
-        $data['status'] = Product::MENUNGGU;
-
-        $product->update($data);
-
-        // Hapus foto lama setelah perubahan berhasil disimpan.
-        if ($request->hasFile('foto') && $fotoLama) {
-            Storage::disk('public')->delete($fotoLama);
+    
+        // Hapus produk
+        public function destroy(Request $request, Product $product): RedirectResponse
+        {
+            $this->authorizeOwner($request, $product);
+    
+            // Barang yang pernah dipesan tidak boleh dihapus,
+            // supaya riwayat pesanan tetap utuh.
+            if (OrderItem::where('product_id', $product->id)->exists()) {
+                return redirect()
+                    ->route('penjual.products.index')
+                    ->with('error', 'Barang ini sudah pernah dipesan sehingga tidak bisa dihapus.');
+            }
+    
+            if ($product->image) {
+                Storage::disk('public')->delete($product->image);
+            }
+    
+            $product->delete();
+    
+            return redirect()
+                ->route('penjual.products.index')
+                ->with('success', 'Barang berhasil dihapus.');
         }
-
-        return redirect()
-            ->route('penjual.products.index')
-            ->with('success', 'Produk berhasil diperbarui dan menunggu persetujuan Admin.');
-    }
-
-    // Hapus produk
-    public function destroy(Request $request, Product $product): RedirectResponse
-    {
-        $this->authorizeOwner($request, $product);
-
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
-        }
-
-        $product->delete();
-
-        return redirect()
-            ->route('penjual.products.index')
-            ->with('success', 'Produk berhasil dihapus.');
-    }
 
     // Validasi input form
     private function validasi(Request $request): array

@@ -23,36 +23,39 @@ class VerifikasiController extends Controller
         return view('admin.verifikasi.index', compact('products'));
     }
 
-    // Menyetujui produk
-    public function setujui(Product $product)
-    {
-        $product->update([
-            'status' => Product::DISETUJUI,
-        ]);
-
-        return back()->with(
-            'success',
-            'Produk "' . $product->name . '" berhasil disetujui.'
-        );
-    }
-
-    // Menolak produk
-    public function tolak(Request $request, Product $product)
-    {
-        $request->validate([
-            'alasan_penolakan' => ['required', 'string', 'max:500'],
-        ], [
-            'alasan_penolakan.required' => 'Alasan penolakan wajib diisi.',
-            'alasan_penolakan.max' => 'Alasan penolakan maksimal 500 karakter.',
-        ]);
-
-        $product->update([
-            'status' => Product::DITOLAK,
-        ]);
-
-        return back()->with(
-            'success',
-            'Produk "' . $product->name . '" berhasil ditolak. Catatan alasan belum disimpan ke database.'
-        );
-    }
+        // Menyetujui produk
+        public function setujui(Product $product)
+        {
+            $product->update([
+                'status' => Product::DISETUJUI,
+                'alasan_penolakan' => null,
+            ]);
+    
+            return back()->with(
+                'success',
+                'Produk "' . $product->name . '" berhasil disetujui.'
+            );
+        }
+    
+        // Menolak produk
+        public function tolak(Request $request, Product $product)
+        {
+            $validated = $request->validate([
+                'alasan_penolakan' => ['required', 'string', 'min:10', 'max:500'],
+            ], [
+                'alasan_penolakan.required' => 'Alasan penolakan wajib diisi.',
+                'alasan_penolakan.min' => 'Alasan penolakan minimal 10 karakter.',
+                'alasan_penolakan.max' => 'Alasan penolakan maksimal 500 karakter.',
+            ]);
+    
+            $product->update([
+                'status' => Product::DITOLAK,
+                'alasan_penolakan' => $validated['alasan_penolakan'],
+            ]);
+    
+            return back()->with(
+                'success',
+                'Produk "' . $product->name . '" berhasil ditolak.'
+            );
+        }
 }

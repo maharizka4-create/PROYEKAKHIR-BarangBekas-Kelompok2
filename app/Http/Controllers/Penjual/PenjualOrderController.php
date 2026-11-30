@@ -37,7 +37,7 @@ class PenjualOrderController extends Controller
         $adaBarangMilikPenjual = $order->items()->where('penjual_id', $penjualId)->exists();
         abort_unless($adaBarangMilikPenjual, 403);
 
-        abort_unless($order->status === Order::DIBAYAR, 400, 'Pesanan belum dibayar atau sudah diproses.');
+        abort_unless($order->isSiapDikirim(), 400, 'Pesanan belum bisa dikirim.');
 
         $order->update(['status' => Order::DIKIRIM]);
 

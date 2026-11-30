@@ -33,6 +33,14 @@
                             Laporan
                         </x-nav-link>
                     @endrole
+                    @role('penjual')
+                        <x-nav-link :href="route('penjual.products.index')" :active="request()->routeIs('penjual.products.*')">
+                            Barang Saya
+                        </x-nav-link>
+                        <x-nav-link :href="route('penjual.orders.index')" :active="request()->routeIs('penjual.orders.*')">
+                            Pesanan Masuk
+                        </x-nav-link>
+                    @endrole
                 </div>
             </div>
 
@@ -104,6 +112,14 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="url('/admin/laporan')" :active="request()->is('admin/laporan*')">
                     Laporan
+                </x-responsive-nav-link>
+            @endrole
+            @role('penjual')
+                <x-responsive-nav-link :href="route('penjual.products.index')" :active="request()->routeIs('penjual.products.*')">
+                    Barang Saya
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('penjual.orders.index')" :active="request()->routeIs('penjual.orders.*')">
+                    Pesanan Masuk
                 </x-responsive-nav-link>
             @endrole
         </div>
