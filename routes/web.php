@@ -83,6 +83,7 @@ Route::middleware('auth')->group(function () {
 
             Route::patch('/users/{user}/role', [UserController::class, 'updateRole'])
                 ->name('users.role');
+Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
             Route::resource('categories', CategoryController::class)
                 ->except(['show', 'create']);
