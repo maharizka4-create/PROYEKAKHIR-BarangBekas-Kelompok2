@@ -8,19 +8,21 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('categories', function (Blueprint $table) {
-            $table->foreignId('parent_id')
-                ->nullable()
-                ->after('id')
-                ->constrained('categories')
-                ->cascadeOnDelete();
-        });
+        if (
+            Schema::hasTable('categories') &&
+            !Schema::hasColumn('categories', 'parent_id')
+        ) {
+            Schema::table('categories', function (Blueprint $table) {
+                $table->foreignId('parent_id')
+                    ->nullable()
+                    ->constrained('categories')
+                    ->cascadeOnDelete();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('categories', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('parent_id');
-        });
+        // Tidak menghapus kolom parent_id yang sudah digunakan.
     }
 };

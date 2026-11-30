@@ -1,24 +1,18 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropIndex(['role']);
-            $table->dropColumn('role');
-        });
+        // Kolom role tetap dipertahankan.
+        // SEKENOVA masih menggunakan role untuk
+        // membedakan admin, penjual, dan user.
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', ['admin', 'penjual', 'user'])->default('user')->after('password');
-            $table->index('role');
-        });
+        // Tidak ada perubahan yang perlu dibatalkan.
     }
 };

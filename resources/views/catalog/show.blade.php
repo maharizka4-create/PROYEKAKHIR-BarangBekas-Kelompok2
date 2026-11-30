@@ -196,13 +196,37 @@
             overflow-wrap: anywhere;
         }
 
+        /* TOMBOL PEMBELIAN */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .buy-button {
+            display: inline-block;
+            background: #eab308;
+            color: #493629;
+            padding: 13px 23px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .buy-button:hover {
+            background: #facc15;
+            transform: translateY(-2px);
+        }
+
         .back-button {
             display: inline-block;
             background: #503321;
             color: white;
             padding: 13px 23px;
             border-radius: 9px;
-            margin-top: 30px;
             font-size: 13px;
             font-weight: 600;
             transition: 0.2s;
@@ -210,6 +234,12 @@
 
         .back-button:hover {
             background: #704a32;
+        }
+
+        .owner-message {
+            font-size: 13px;
+            color: #806d5e;
+            font-weight: 600;
         }
 
         footer {
@@ -307,6 +337,7 @@
                         ? $product->image
                         : asset('storage/' . $product->image) }}"
                     alt="{{ $product->name }}"
+                    onerror="this.style.display='none'; this.parentElement.innerHTML='<span>Foto belum tersedia</span>';"
                 >
 
             @else
@@ -357,7 +388,9 @@
                     <span class="info-label">Status Produk</span>
 
                     <span class="info-value">
-                        Tersedia
+                        {{ $product->status === 'approved' && $product->stock > 0
+                            ? 'Tersedia'
+                            : 'Tidak Tersedia' }}
                     </span>
                 </div>
 
@@ -371,9 +404,48 @@
                 {{ $product->description }}
             </p>
 
-            <a href="{{ route('catalog.index') }}" class="back-button">
-                ← Kembali ke Katalog
-            </a>
+            {{-- TOMBOL PEMBELIAN DAN KEMBALI --}}
+            <div class="action-buttons">
+
+                @auth
+
+                    @if (
+                        auth()->user()->hasRole('user') &&
+                        (int) auth()->id() !== (int) $product->user_id &&
+                        $product->status === 'approved' &&
+                        $product->stock > 0
+                    )
+
+                        <a href="{{ route('user.checkout', $product) }}"
+                           class="buy-button">
+                            🛒 Beli Sekarang
+                        </a>
+
+                    @elseif (
+                        (int) auth()->id() === (int) $product->user_id
+                    )
+
+                        <p class="owner-message">
+                            Ini adalah produk milikmu sendiri.
+                        </p>
+
+                    @endif
+
+                @else
+
+                    <a href="{{ route('login') }}"
+                       class="buy-button">
+                        🛒 Masuk untuk Membeli
+                    </a>
+
+                @endauth
+
+                <a href="{{ route('catalog.index') }}"
+                   class="back-button">
+                    ← Kembali ke Katalog
+                </a>
+
+            </div>
 
         </div>
 

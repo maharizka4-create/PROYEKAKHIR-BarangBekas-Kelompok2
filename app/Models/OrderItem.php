@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderItem extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'order_id',
         'product_id',
@@ -19,6 +16,15 @@ class OrderItem extends Model
         'jumlah',
         'subtotal',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'harga' => 'integer',
+            'jumlah' => 'integer',
+            'subtotal' => 'integer',
+        ];
+    }
 
     public function order(): BelongsTo
     {
@@ -30,7 +36,6 @@ class OrderItem extends Model
         return $this->belongsTo(Product::class);
     }
 
-    // Penjual pemilik barang
     public function penjual(): BelongsTo
     {
         return $this->belongsTo(User::class, 'penjual_id');
