@@ -1,365 +1,249 @@
-<x-app-layout>
+<x-admin-layout>
 
-    <x-slot name="header">
+    <div class="space-y-6">
+
+        {{-- JUDUL HALAMAN --}}
         <div>
-            <h2 class="text-xl font-bold text-white">
-                Verifikasi Pembayaran
-            </h2>
-            <p class="text-sm text-amber-100 mt-1">
-                Kelola dan verifikasi pembayaran transaksi SEKENOVA.
+            <h1 class="text-2xl font-bold text-coklat-950">
+                Pembayaran Masuk
+            </h1>
+            <p class="mt-1 text-sm text-coklat-600">
+                Periksa pengajuan pembayaran Pembeli sebelum memberikan persetujuan.
             </p>
         </div>
-    </x-slot>
 
-    <style>
-        .payment-page {
-            background: #f9f6f1;
-            min-height: 100vh;
-            padding: 40px 20px 65px;
-            color: #493629;
-        }
-
-        .payment-container {
-            max-width: 1250px;
-            margin: auto;
-        }
-
-        .payment-card {
-            background: white;
-            border: 1px solid #ead9c5;
-            border-radius: 18px;
-            overflow: hidden;
-            margin-bottom: 25px;
-            box-shadow: 0 2px 5px rgba(73,54,41,.05);
-        }
-
-        .payment-header {
-            background: #fbf8f3;
-            padding: 25px;
-            border-bottom: 1px solid #ead9c5;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .payment-body {
-            padding: 25px;
-        }
-
-        .payment-code {
-            background: #fff;
-            border: 1px solid #ead9c5;
-            padding: 18px;
-            border-radius: 12px;
-            margin-top: 15px;
-        }
-
-        .payment-section {
-            margin-bottom: 25px;
-        }
-
-        .payment-section h3 {
-            font-weight: 700;
-            margin-bottom: 12px;
-            color: #493629;
-        }
-
-        .payment-item {
-            background: #faf7f2;
-            border: 1px solid #eee5d9;
-            border-radius: 12px;
-            padding: 17px;
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 10px;
-        }
-
-        .payment-status {
-            background: #dbeafe;
-            color: #1d4ed8;
-            padding: 9px 16px;
-            border-radius: 30px;
-            font-size: 13px;
-            font-weight: 600;
-            height: fit-content;
-        }
-
-        .btn-approve {
-            background: #16a34a;
-            color: white;
-            padding: 14px;
-            width: 100%;
-            border-radius: 9px;
-            font-weight: 700;
-            transition: .2s;
-        }
-
-        .btn-approve:hover {
-            background: #15803d;
-        }
-
-        .btn-reject {
-            background: #dc2626;
-            color: white;
-            padding: 14px;
-            width: 100%;
-            border-radius: 9px;
-            font-weight: 700;
-            transition: .2s;
-        }
-
-        .btn-reject:hover {
-            background: #b91c1c;
-        }
-
-        .payment-textarea {
-            width: 100%;
-            border: 1px solid #dfcbb4;
-            border-radius: 10px;
-            padding: 13px;
-            margin-bottom: 12px;
-        }
-
-        .payment-empty {
-            background: white;
-            border: 1px solid #ead9c5;
-            border-radius: 15px;
-            padding: 55px 20px;
-            text-align: center;
-        }
-
-        .payment-empty h3 {
-            font-size: 20px;
-            font-weight: 700;
-        }
-
-        .payment-label {
-            font-size: 12px;
-            color: #9a795d;
-            margin-bottom: 5px;
-        }
-
-        @media(max-width: 640px) {
-            .payment-page {
-                padding: 25px 12px;
-            }
-
-            .payment-body,
-            .payment-header {
-                padding: 18px;
-            }
-        }
-    </style>
-
-    <div class="payment-page">
-
-        <div class="payment-container">
-
-            {{-- NOTIFIKASI --}}
-            @if(session('success'))
-                <div class="mb-6 p-4 rounded-xl bg-green-100 text-green-800 border border-green-200">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="mb-6 p-4 rounded-xl bg-red-100 text-red-800 border border-red-200">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="mb-6 p-4 rounded-xl bg-red-100 text-red-800 border border-red-200">
-                    <ul class="list-disc pl-5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            {{-- JUDUL HALAMAN --}}
-            <div class="mb-6">
-                <h1 class="text-2xl font-bold">
-                    Pembayaran Masuk
-                </h1>
-
-                <p class="text-sm mt-2" style="color:#9a795d">
-                    Periksa pengajuan pembayaran Pembeli sebelum memberikan persetujuan.
-                </p>
+        {{-- NOTIFIKASI SUKSES --}}
+        @if (session('success'))
+            <div class="rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-800">
+                {{ session('success') }}
             </div>
+        @endif
 
-            {{-- DAFTAR PEMBAYARAN --}}
-            @forelse($orders as $order)
+        {{-- NOTIFIKASI ERROR --}}
+        @if ($errors->any())
+            <div class="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+                <p class="font-semibold">Terjadi kesalahan:</p>
+                <ul class="mt-2 list-inside list-disc">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-                <div class="payment-card">
+        {{-- DAFTAR PEMBAYARAN --}}
+        @forelse ($orders as $order)
 
-                    {{-- HEADER KODE PEMBAYARAN --}}
-                    <div class="payment-header">
+            @php
+                $payment = $order->payment;
+                $status = $payment->status ?? '-';
+            @endphp
 
-                        <div>
-                            <p class="payment-label">
-                                KODE PEMBAYARAN
-                            </p>
+            <div class="overflow-hidden rounded-2xl border border-coklat-200 bg-white shadow-sm">
 
-                            <h2 class="text-xl font-bold">
-                                {{ $order->payment->kode }}
-                            </h2>
+                {{-- HEADER PEMBAYARAN --}}
+                <div class="flex flex-col justify-between gap-4 border-b border-coklat-200 bg-coklat-50 px-7 py-7 sm:flex-row sm:items-center">
 
-                            <p class="text-sm mt-2" style="color:#9a795d">
-                                Kode pesanan: {{ $order->kode }}
-                            </p>
+                    <div class="space-y-2">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-coklat-500">
+                            Kode Pembayaran
+                        </p>
 
-                            <p class="text-sm mt-1" style="color:#9a795d">
-                                Diajukan:
-                                {{ $order->payment->diajukan_pada
-                                    ? $order->payment->diajukan_pada->format('d-m-Y H:i')
-                                    : '-' }}
-                            </p>
-                        </div>
+                        <h2 class="text-xl font-bold text-coklat-950">
+                            {{ $payment->kode ?? '-' }}
+                        </h2>
 
-                        <span class="payment-status">
-                            Menunggu Verifikasi
-                        </span>
+                        <p class="text-sm text-coklat-600">
+                            Kode pesanan: {{ $order->kode }}
+                        </p>
 
+                        <p class="text-sm text-coklat-600">
+                            Diajukan:
+                            {{ $payment->diajukan_pada?->format('d-m-Y H:i') ?? '-' }}
+                        </p>
                     </div>
 
-                    {{-- ISI PEMBAYARAN --}}
-                    <div class="payment-body">
+                    <div>
+                        @if ($status === 'menunggu_verifikasi')
+                            <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-800">
+                                Menunggu Verifikasi
+                            </span>
+                        @endif
+                    </div>
 
-                        {{-- INFORMASI PEMBELI --}}
-                        <div class="payment-section">
+                </div>
 
-                            <h3>Informasi Pembeli</h3>
+                {{-- INFORMASI PEMBELI --}}
+                <div class="space-y-6 p-6">
 
+                    <div>
+                        <h3 class="mb-3 font-semibold text-coklat-950">
+                            Informasi Pembeli
+                        </h3>
+
+                        <div class="space-y-2 text-sm text-coklat-700">
                             <p>
                                 Nama:
                                 <strong>{{ $order->user->name ?? '-' }}</strong>
                             </p>
 
-                            <p class="mt-2">
+                            <p>
                                 Email:
                                 {{ $order->user->email ?? '-' }}
                             </p>
 
-                            <p class="mt-2">
+                            <p>
                                 Metode pembayaran:
                                 <strong>Transfer Simulasi</strong>
                             </p>
-
                         </div>
+                    </div>
 
-                        {{-- DETAIL PEMBAYARAN --}}
-                        <div class="payment-section">
+                    {{-- DETAIL PEMBAYARAN --}}
+                    <div>
+                        <h3 class="mb-3 font-semibold text-coklat-950">
+                            Detail Pembayaran
+                        </h3>
 
-                            <h3>Detail Pembayaran</h3>
+                        <p class="text-xs uppercase tracking-wide text-coklat-500">
+                            Total Pembayaran
+                        </p>
 
-                            <p class="payment-label">
-                                TOTAL PEMBAYARAN
-                            </p>
+                        <p class="mt-1 text-2xl font-bold text-coklat-700">
+                            Rp{{ number_format($payment->nominal ?? $order->total_harga, 0, ',', '.') }}
+                        </p>
 
-                            <h2 class="text-2xl font-bold" style="color:#925b32">
-                                Rp{{ number_format($order->payment->nominal, 0, ',', '.') }}
-                            </h2>
+                        <p class="mt-2 text-xs text-coklat-500">
+                            Tanggal pesanan:
+                            {{ $order->created_at?->format('d-m-Y H:i') ?? '-' }}
+                        </p>
+                    </div>
 
-                            <p class="text-sm mt-2" style="color:#9a795d">
-                                Tanggal pesanan:
-                                {{ $order->created_at->format('d-m-Y H:i') }}
-                            </p>
+                    {{-- BARANG YANG DIPESAN --}}
+                    <div class="border-t border-coklat-200 pt-4">
 
-                        </div>
+                        <h3 class="mb-4 font-semibold text-coklat-950">
+                            Barang yang Dipesan
+                        </h3>
 
-                        {{-- BARANG YANG DIPESAN --}}
-                        <div class="payment-section">
+                        <div class="space-y-3">
 
-                            <h3>Barang yang Dipesan</h3>
+                            @forelse ($order->items as $item)
 
-                            @foreach($order->items as $item)
-
-                                <div class="payment-item">
+                                <div class="flex flex-col justify-between gap-2 rounded-xl bg-coklat-50 p-4 sm:flex-row sm:items-center">
 
                                     <div>
-                                        <strong>
+                                        <p class="font-semibold text-coklat-950">
                                             {{ $item->nama_barang }}
-                                        </strong>
+                                        </p>
 
-                                        <p class="text-sm mt-1" style="color:#9a795d">
+                                        <p class="mt-1 text-sm text-coklat-600">
                                             {{ $item->jumlah }} barang
                                             × Rp{{ number_format($item->harga, 0, ',', '.') }}
                                         </p>
                                     </div>
 
-                                    <strong>
+                                    <p class="font-bold text-coklat-800">
                                         Rp{{ number_format($item->subtotal, 0, ',', '.') }}
-                                    </strong>
+                                    </p>
 
                                 </div>
 
-                            @endforeach
+                            @empty
+
+                                <p class="text-sm text-coklat-500">
+                                    Tidak ada detail barang.
+                                </p>
+
+                            @endforelse
 
                         </div>
+                    </div>
 
-                        {{-- ALAMAT PENGIRIMAN --}}
-                        <div class="payment-section">
+                    {{-- ALAMAT PENGIRIMAN --}}
+                    <div class="border-t border-coklat-200 pt-4">
 
-                            <h3>Alamat Pengiriman</h3>
+                        <h3 class="mb-2 font-semibold text-coklat-950">
+                            Alamat Pengiriman
+                        </h3>
 
-                            <p>
-                                {{ $order->alamat_pengiriman }}
+                        <p class="text-sm leading-relaxed text-coklat-700">
+                            {{ $order->alamat_pengiriman ?? '-' }}
+                        </p>
+
+                    </div>
+
+                    {{-- CATATAN PENOLAKAN --}}
+                    @if ($status === 'ditolak' && $payment->catatan)
+
+                        <div class="rounded-xl border border-red-200 bg-red-50 p-4">
+                            <p class="font-semibold text-red-800">
+                                Alasan Penolakan
                             </p>
 
+                            <p class="mt-1 text-sm text-red-700">
+                                {{ $payment->catatan }}
+                            </p>
                         </div>
 
-                        {{-- TINDAKAN VERIFIKASI --}}
-                        <div class="payment-section border-t pt-6">
+                    @endif
 
-                            <h3>Tindakan Verifikasi</h3>
+                    {{-- TINDAKAN VERIFIKASI --}}
+                    @if ($status === 'menunggu_verifikasi')
 
-                            {{-- SETUJUI PEMBAYARAN --}}
+                        <div class="border-t border-coklat-200 pt-5">
+
+                            <h3 class="mb-4 font-semibold text-coklat-950">
+                                Tindakan Verifikasi
+                            </h3>
+
+                            {{-- TOMBOL SETUJUI --}}
                             <form
-                                action="{{ route('admin.pembayaran.setujui', $order) }}"
                                 method="POST"
+                                action="{{ url('/admin/pembayaran/' . $order->id . '/setujui') }}"
                                 onsubmit="return confirm('Apakah kamu yakin ingin menyetujui pembayaran ini?')"
-                                class="mb-4"
                             >
-
                                 @csrf
-                                @method('PATCH')
 
                                 <button
                                     type="submit"
-                                    class="btn-approve"
+                                    class="w-full rounded-xl bg-green-600 px-5 py-4 font-semibold text-white transition hover:bg-green-700"
                                 >
                                     ✓ Setujui Pembayaran
                                 </button>
-
                             </form>
 
-                            {{-- TOLAK PEMBAYARAN --}}
+                            {{-- FORM TOLAK --}}
                             <form
-                                action="{{ route('admin.pembayaran.tolak', $order) }}"
                                 method="POST"
+                                action="{{ url('/admin/pembayaran/' . $order->id . '/tolak') }}"
+                                class="mt-4 space-y-4"
                                 onsubmit="return confirm('Apakah kamu yakin ingin menolak pembayaran ini?')"
                             >
-
                                 @csrf
-                                @method('PATCH')
 
-                                <textarea
-                                    name="catatan"
-                                    rows="3"
-                                    maxlength="1000"
-                                    required
-                                    class="payment-textarea"
-                                    placeholder="Tuliskan alasan penolakan pembayaran..."
-                                ></textarea>
+                                <div>
+                                    <label
+                                        for="catatan_{{ $order->id }}"
+                                        class="mb-2 block text-sm font-semibold text-coklat-900"
+                                    >
+                                        Alasan Penolakan
+                                    </label>
+
+                                    <textarea
+                                        id="catatan_{{ $order->id }}"
+                                        name="catatan"
+                                        rows="3"
+                                        required
+                                        maxlength="1000"
+                                        placeholder="Tuliskan alasan penolakan pembayaran..."
+                                        class="w-full rounded-xl border border-coklat-200 px-4 py-3 text-sm text-coklat-900 focus:border-coklat-600 focus:ring-coklat-600"
+                                    ></textarea>
+                                </div>
 
                                 <button
                                     type="submit"
-                                    class="btn-reject"
+                                    class="w-full rounded-xl bg-red-600 px-5 py-4 font-semibold text-white transition hover:bg-red-700"
                                 >
                                     ✕ Tolak Pembayaran
                                 </button>
@@ -368,40 +252,53 @@
 
                         </div>
 
-                    </div>
+                    @elseif ($status === 'dibayar')
+
+                        <div class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-800">
+                            Pembayaran sudah disetujui oleh Admin.
+                            Penjual dapat memproses pesanan.
+                        </div>
+
+                    @elseif ($status === 'ditolak')
+
+                        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
+                            Pengajuan pembayaran ini telah ditolak.
+                        </div>
+
+                    @endif
 
                 </div>
 
-            @empty
+            </div>
 
-                {{-- JIKA BELUM ADA PEMBAYARAN --}}
-                <div class="payment-empty">
+        @empty
 
-                    <div class="text-3xl mb-4">
-                        💳
-                    </div>
+            {{-- JIKA TIDAK ADA PEMBAYARAN --}}
+            <div class="rounded-2xl border border-coklat-200 bg-white px-6 py-16 text-center shadow-sm">
 
-                    <h3>
-                        Belum Ada Pembayaran Masuk
-                    </h3>
-
-                    <p class="mt-2 text-sm" style="color:#9a795d">
-                        Pengajuan pembayaran dari Pembeli akan muncul di halaman ini.
-                    </p>
-
+                <div class="mb-4 text-4xl">
+                    💳
                 </div>
 
-            @endforelse
+                <h3 class="text-xl font-bold text-coklat-950">
+                    Belum Ada Pembayaran Masuk
+                </h3>
 
-            {{-- PAGINATION --}}
-            @if($orders->hasPages())
-                <div class="mt-6">
-                    {{ $orders->links() }}
-                </div>
-            @endif
+                <p class="mt-2 text-sm text-coklat-600">
+                    Pengajuan pembayaran dari Pembeli akan muncul di halaman ini.
+                </p>
 
-        </div>
+            </div>
+
+        @endforelse
+
+        {{-- PAGINATION --}}
+        @if ($orders->hasPages())
+            <div class="mt-6">
+                {{ $orders->links() }}
+            </div>
+        @endif
 
     </div>
 
-</x-app-layout>
+</x-admin-layout>

@@ -33,6 +33,7 @@
                             Laporan
                         </x-nav-link>
                     @endrole
+
                     @role('penjual')
                         <x-nav-link :href="route('penjual.products.index')" :active="request()->routeIs('penjual.products.*')">
                             Barang Saya
@@ -114,6 +115,7 @@
                     Laporan
                 </x-responsive-nav-link>
             @endrole
+
             @role('penjual')
                 <x-responsive-nav-link :href="route('penjual.products.index')" :active="request()->routeIs('penjual.products.*')">
                     Barang Saya
