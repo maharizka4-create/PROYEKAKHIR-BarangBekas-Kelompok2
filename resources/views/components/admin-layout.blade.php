@@ -2,12 +2,6 @@
     // Jumlah barang yang menunggu verifikasi
     $menungguCount = \App\Models\Product::where('status', 'pending')->count();
 
-    // Jumlah pembayaran yang menunggu verifikasi Admin
-    $menungguPembayaranCount = \App\Models\Payment::where(
-        'status',
-        \App\Models\Payment::MENUNGGU_VERIFIKASI
-    )->count();
-
     // Daftar menu Admin
     $menu = [
         [
@@ -39,12 +33,6 @@
             url('/admin/verifikasi'),
             request()->is('admin/verifikasi*'),
             'M9 12l2 2 4-4m5.6-2A12 12 0 0112 3a12 12 0 01-8.6 3A12 12 0 003 12c0 5.2 3.4 9.6 9 11 5.6-1.4 9-5.8 9-11 0-1.4-.2-2.8-.4-4z'
-        ],
-        [
-            'Pembayaran',
-            route('admin.pembayaran.index'),
-            request()->is('admin/pembayaran*'),
-            'M2 6h20v12H2z M2 10h20 M6 15h4',
         ],
         [
             'Laporan',
@@ -86,7 +74,7 @@
         x-show="buka"
         x-cloak
         @click="buka = false"
-        class="fixed inset-0 z-30 bg-black/40 lg:hidden">
+        class="fixed inset-0 z-30 bg-black/40 lg:hidden print:hidden">
     </div>
 
     {{-- SIDEBAR ADMIN --}}
@@ -95,7 +83,7 @@
         class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col
         bg-gradient-to-b from-coklat-900 to-coklat-950
         text-coklat-100 transition-transform
-        lg:sticky lg:top-0 lg:h-screen">
+        lg:sticky lg:top-0 lg:h-screen print:hidden">
 
         {{-- LOGO --}}
         <div class="px-6 py-6">
@@ -146,14 +134,6 @@
                         <span class="rounded-full bg-red-500 px-2 py-0.5
                             text-xs font-bold text-white">
                             {{ $menungguCount }}
-                        </span>
-                    @endif
-
-                    {{-- BADGE PEMBAYARAN --}}
-                    @if ($nama === 'Pembayaran' && $menungguPembayaranCount > 0)
-                        <span class="rounded-full bg-red-500 px-2 py-0.5
-                            text-xs font-bold text-white">
-                            {{ $menungguPembayaranCount }}
                         </span>
                     @endif
 
@@ -226,7 +206,7 @@
         <header
             class="sticky top-0 z-20 flex items-center justify-between
             border-b border-coklat-100 bg-white/90 px-4 py-3
-            backdrop-blur sm:px-8">
+            backdrop-blur sm:px-8 print:hidden">
 
             <div class="flex items-center gap-3">
 
@@ -305,7 +285,7 @@
         {{-- FOOTER --}}
         <footer
             class="border-t border-coklat-100 py-4
-            text-center text-xs text-coklat-500">
+            text-center text-xs text-coklat-500 print:hidden">
 
             &copy; {{ date('Y') }} SEKENOVA.
             Every item deserves a second story.
