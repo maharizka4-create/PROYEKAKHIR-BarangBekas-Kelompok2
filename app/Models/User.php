@@ -12,13 +12,15 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
-    public const ROLE_ADMIN   = 'admin';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_ADMIN_KEUANGAN = 'admin_keuangan';
     public const ROLE_PENJUAL = 'penjual';
     public const ROLE_PEMBELI = 'pembeli';
-    public const ROLE_USER    = 'user';
+    public const ROLE_USER = 'user';
 
     public const ROLES = [
         self::ROLE_ADMIN,
+        self::ROLE_ADMIN_KEUANGAN,
         self::ROLE_PENJUAL,
         self::ROLE_PEMBELI,
         self::ROLE_USER,
@@ -42,22 +44,54 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'is_active'         => 'boolean',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
-    public function isAdmin(): bool   { return $this->hasRole(self::ROLE_ADMIN); }
-    public function isPenjual(): bool { return $this->hasRole(self::ROLE_PENJUAL); }
-    public function isUser(): bool    { return $this->hasRole(self::ROLE_USER); }
+    // ========================================
+    // CEK ROLE
+    // ========================================
 
-    /** Nama route dashboard sesuai role */
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(self::ROLE_ADMIN);
+    }
+
+    public function isAdminKeuangan(): bool
+    {
+        return $this->hasRole(self::ROLE_ADMIN_KEUANGAN);
+    }
+
+    public function isPenjual(): bool
+    {
+        return $this->hasRole(self::ROLE_PENJUAL);
+    }
+
+    public function isUser(): bool
+    {
+        return $this->hasAnyRole([
+            self::ROLE_USER,
+            self::ROLE_PEMBELI,
+        ]);
+    }
+
+    // ========================================
+    // DASHBOARD BERDASARKAN ROLE
+    // ========================================
+
     public function dashboardRoute(): string
     {
         return match (true) {
-            $this->hasRole(self::ROLE_ADMIN)   => 'admin.dashboard',
-            $this->hasRole(self::ROLE_PENJUAL) => 'penjual.dashboard',
-            default                            => 'user.dashboard',
+            $this->isAdmin() => 'admin.dashboard',
+
+            $this->isAdminKeuangan() => 'admin-keuangan.dashboard',
+
+            $this->isPenjual() => 'penjual.dashboard',
+
+            $this->isUser() => 'user.dashboard',
+
+            default => 'user.dashboard',
         };
     }
 }
