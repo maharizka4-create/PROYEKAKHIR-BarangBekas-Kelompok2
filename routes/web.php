@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -15,7 +16,6 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\VerifikasiController;
-use App\Http\Controllers\Admin\PembayaranController;
 
 
 // ========================================
@@ -64,7 +64,7 @@ Route::middleware('auth')->group(function () {
 
 
     // ========================================
-    // ADMIN (RIKA)
+    // ADMIN
     // ========================================
 
     Route::middleware('role:admin')
@@ -75,6 +75,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/dashboard', [DashboardController::class, 'admin'])
                 ->name('dashboard');
 
+            // KELOLA USER
             Route::get('/users', [UserController::class, 'index'])
                 ->name('users.index');
 
@@ -83,8 +84,11 @@ Route::middleware('auth')->group(function () {
 
             Route::patch('/users/{user}/role', [UserController::class, 'updateRole'])
                 ->name('users.role');
-Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
+            Route::delete('/users/{user}', [UserController::class, 'destroy'])
+                ->name('users.destroy');
+
+            // KELOLA KATEGORI
             Route::resource('categories', CategoryController::class)
                 ->except(['show', 'create']);
 
@@ -98,30 +102,18 @@ Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.
             Route::patch('/verifikasi/{product}/tolak', [VerifikasiController::class, 'tolak'])
                 ->name('verifikasi.tolak');
 
+            // KELOLA BARANG
             Route::resource('products', AdminProductController::class)
                 ->only(['index', 'show']);
 
             // LAPORAN
             Route::get('/laporan', [LaporanController::class, 'index'])
                 ->name('laporan.index');
-
-            // ========================================
-            // VERIFIKASI PEMBAYARAN
-            // ========================================
-
-            Route::get('/pembayaran', [PembayaranController::class, 'index'])
-                ->name('pembayaran.index');
-
-            Route::patch('/pembayaran/{order}/setujui', [PembayaranController::class, 'setujui'])
-                ->name('pembayaran.setujui');
-
-            Route::patch('/pembayaran/{order}/tolak', [PembayaranController::class, 'tolak'])
-                ->name('pembayaran.tolak');
         });
 
 
     // ========================================
-    // PENJUAL (JULIAN)
+    // PENJUAL
     // ========================================
 
     Route::middleware('role:penjual')
@@ -145,7 +137,7 @@ Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.
 
 
     // ========================================
-    // PEMBELI (USER)
+    // PEMBELI
     // ========================================
 
     Route::middleware('role:user')
