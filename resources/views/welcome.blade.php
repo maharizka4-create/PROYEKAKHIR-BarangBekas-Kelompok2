@@ -171,7 +171,8 @@
 
                 <div class="relative max-w-2xl">
 
-                    <span class="inline-block px-5 py-2 rounded-full bg-white/15 border border-white/30 text-blue-100 text-sm font-semibold">
+                    <span class="inline-block px-5 py-2 rounded-full bg-white/15 border border-white/30 text-white text-sm font-semibold"
+                          style="color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;">
                         Marketplace Barang Bekas Berkualitas
                     </span>
 
@@ -343,24 +344,38 @@
                         </a>
 
                     @endif
+ 
+            @empty
 
-                @empty
-
-                    <div class="w-full bg-white border border-dashed border-blue-300 rounded-2xl p-10 text-center">
-
-                        <div class="text-5xl mb-4">📢</div>
-
-                        <h3 class="font-bold text-lg text-blue-900">
-                            Belum Ada Produk Promosi
-                        </h3>
-
-                        <p class="text-sm text-blue-600 mt-2">
-                            Produk yang sedang dipromosikan akan ditampilkan di sini.
-                        </p>
-
+                <div
+                    class="w-full bg-white border border-dashed border-blue-300 rounded-2xl text-center"
+                    style="
+                        min-height: 180px;
+                        padding: 32px 24px;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 12px;
+                        box-sizing: border-box;
+                    "
+                >
+                    <div style="font-size: 48px; line-height: 1;">
+                        📢
                     </div>
 
-                @endforelse
+                    <h3 class="font-bold text-lg text-blue-900">
+                        Belum Ada Produk Promosi
+                    </h3>
+
+                    <p class="text-sm text-blue-600">
+                        Produk yang sedang dipromosikan akan ditampilkan di sini.
+                    </p>
+
+                </div>
+
+            @endforelse
+
 
             </div>
 

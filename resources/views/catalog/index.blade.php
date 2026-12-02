@@ -124,7 +124,8 @@
             border: 1px solid rgba(255,255,255,0.25);
             border-radius: 30px;
             padding: 9px 18px;
-            color: #ffebaa;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
             font-size: 12px;
             font-weight: 600;
             margin-bottom: 22px;
@@ -243,48 +244,83 @@
         /* PRODUCT GRID */
         .product-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-auto-rows: 440px; /* Semua kartu, termasuk baris berikutnya, sama tinggi */
+            align-items: stretch;
             gap: 23px;
         }
 
         .product-card {
-            display: block;
+            display: grid;
+            grid-template-rows: 260px minmax(0, 1fr);
+            align-content: stretch;
+            height: 100%;
+            min-height: 0;
+            min-width: 0;
             background: white;
-            border: 1px solid #eadfd3;
+            border: 1px solid #cfe0ff;
             border-radius: 16px;
             overflow: hidden;
             transition: 0.25s ease;
         }
 
         .product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(73,54,41,0.10);
-            border-color: #c8aa8e;
+            /* Jangan menggeser kartu saat hover agar garis border tetap sejajar */
+            transform: none;
+            box-shadow: 0 8px 18px rgba(18,59,165,0.10);
+            border-color: #8eb5ff;
         }
 
-        .product-image {
-            height: 220px;
-            background: #eee3d7;
+        /* Semua kartu memakai baris foto dengan tinggi yang sama */
+        .product-card > .product-image {
+            position: relative;
             display: flex;
-            justify-content: center;
+            width: 100%;
+            height: 260px;
+            min-height: 260px;
+            max-height: 260px;
+            padding: 0;
+            margin: 0;
             align-items: center;
+            justify-content: center;
             overflow: hidden;
-            color: #98745b;
+            background: #ffffff;
+            color: #5576b9;
             font-size: 13px;
         }
 
-        .product-image img {
+        .product-card > .product-image > img {
+            position: static;
+            display: block;
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            max-width: 100%;
+            max-height: 100%;
+            margin: 0;
+            padding: 12px;
+            object-fit: contain;
+            object-position: center;
             transition: transform 0.3s ease;
         }
 
         .product-card:hover .product-image img {
-            transform: scale(1.04);
+            transform: scale(1.03);
+        }
+
+        .product-card > .product-image > span {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            text-align: center;
         }
 
         .product-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
             padding: 19px;
         }
 
@@ -419,7 +455,8 @@
         /* RESPONSIVE */
         @media (max-width: 1000px) {
             .product-grid {
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-auto-rows: 420px;
             }
 
             .filter-form {
@@ -453,12 +490,19 @@
             }
 
             .product-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-auto-rows: 390px;
                 gap: 13px;
             }
 
-            .product-image {
-                height: 160px;
+            .product-card {
+                grid-template-rows: 200px minmax(0, 1fr);
+            }
+
+            .product-card > .product-image {
+                height: 200px;
+                min-height: 200px;
+                max-height: 200px;
             }
 
             .product-info {
