@@ -11,13 +11,17 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         foreach (User::ROLES as $role) {
-            Role::firstOrCreate(['name' => $role]);
+            Role::firstOrCreate([
+                'name' => $role,
+                'guard_name' => 'web',
+            ]);
         }
 
         $accounts = [
-            ['Admin',   'admin@example.com',   User::ROLE_ADMIN],
-            ['Penjual', 'penjual@example.com', User::ROLE_PENJUAL],
-            ['User',    'user@example.com',    User::ROLE_USER],
+            ['Admin',          'admin@example.com',    User::ROLE_ADMIN],
+            ['Admin Keuangan', 'keuangan@example.com', User::ROLE_ADMIN_KEUANGAN],
+            ['Penjual',        'penjual@example.com',  User::ROLE_PENJUAL],
+            ['User',           'user@example.com',     User::ROLE_USER],
         ];
 
         foreach ($accounts as [$name, $email, $role]) {

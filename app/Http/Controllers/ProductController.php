@@ -264,7 +264,12 @@ class ProductController extends Controller
     // ==========================================
     private function mapData(array $validated): array
     {
+        $categoryId = Category::query()
+            ->where('name', $validated['category'])
+            ->value('id');
+
         return [
+            'category_id' => $categoryId,
             'category' => $validated['category'],
             'name' => $validated['nama'],
             'description' => $validated['deskripsi'],

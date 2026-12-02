@@ -24,6 +24,7 @@ return new class extends Migration
                 ->constrained()
                 ->nullOnDelete();
 
+            $table->string('category')->nullable();
             $table->string('name');
             $table->text('description')->nullable();
             $table->decimal('price', 15, 2);

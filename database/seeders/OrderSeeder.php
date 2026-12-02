@@ -7,13 +7,14 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class OrderSeeder extends Seeder
 {
     public function run(): void
     {
         // Pesanan contoh hanya memakai barang yang sudah disetujui admin
-        $produk = Product::where('status_persetujuan', Product::DISETUJUI)->get();
+        $produk = Product::where('status', Product::DISETUJUI)->get();
         $pembeli = User::role(User::ROLE_USER)->get();
 
         if ($produk->isEmpty() || $pembeli->isEmpty()) {
@@ -38,42 +39,50 @@ class OrderSeeder extends Seeder
             $kode = 'INV-' . $tanggal->format('Ymd') . '-' . str_pad($i + 1, 3, '0', STR_PAD_LEFT);
             $user = $pembeli[$i % $pembeli->count()];
 
-            if (Order::where('kode', $kode)->exists()) {
+            $existingOrder = Order::where('kode', $kode)->first();
+            if ($existingOrder && $existingOrder->items()->exists()) {
                 continue;
             }
 
-            $order = new Order([
-                'kode' => $kode,
-                'user_id' => $user->id,
-                'total_harga' => 0,
-                'status' => $status,
-                'metode_pembayaran' => $metode,
-                'dibayar_pada' => in_array($status, [Order::DIBAYAR, Order::DIKIRIM, Order::SELESAI]) ? $tanggal : null,
-                'alamat_pengiriman' => $user->address ?: 'Jl. Contoh No. 1, Bangkalan',
-            ]);
-            $order->created_at = $tanggal;
-            $order->updated_at = $tanggal;
-            $order->save();
+            DB::transaction(function () use ($existingOrder, $kode, $user, $status, $metode, $tanggal, $produk, $barang) {
+                if ($existingOrder) {
+                    $existingOrder->delete();
+                }
 
-            $total = 0;
-
-            foreach ($barang as [$urutan, $jumlah]) {
-                $p = $produk[$urutan % $produk->count()];
-                $subtotal = $p->harga * $jumlah;
-                $total += $subtotal;
-
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $p->id,
-                    'penjual_id' => $p->user_id,
-                    'nama_barang' => $p->nama,
-                    'harga' => $p->harga,
-                    'jumlah' => $jumlah,
-                    'subtotal' => $subtotal,
+                $order = new Order([
+                    'kode' => $kode,
+                    'user_id' => $user->id,
+                    'total_harga' => 0,
+                    'status' => $status,
+                    'metode_pembayaran' => $metode,
+                    'dibayar_pada' => in_array($status, [Order::DIBAYAR, Order::DIKIRIM, Order::SELESAI]) ? $tanggal : null,
+                    'alamat_pengiriman' => $user->address ?: 'Jl. Contoh No. 1, Bangkalan',
                 ]);
-            }
+                $order->created_at = $tanggal;
+                $order->updated_at = $tanggal;
+                $order->save();
 
-            $order->update(['total_harga' => $total]);
+                $total = 0;
+
+                foreach ($barang as [$urutan, $jumlah]) {
+                    $p = $produk[$urutan % $produk->count()];
+                    $harga = (int) round((float) $p->price);
+                    $subtotal = $harga * $jumlah;
+                    $total += $subtotal;
+
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $p->id,
+                        'penjual_id' => $p->user_id,
+                        'nama_barang' => $p->name,
+                        'harga' => $harga,
+                        'jumlah' => $jumlah,
+                        'subtotal' => $subtotal,
+                    ]);
+                }
+
+                $order->update(['total_harga' => $total]);
+            });
         }
     }
 }

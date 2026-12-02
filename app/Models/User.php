@@ -32,6 +32,7 @@ class User extends Authenticatable
         'password',
         'phone',
         'address',
+        'profile_photo',
         'is_active',
     ];
 

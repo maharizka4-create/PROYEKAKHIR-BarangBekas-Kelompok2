@@ -8,10 +8,11 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
 
 class RegisteredUserController extends Controller
 {
@@ -23,11 +24,9 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
+            'name' => ['required', 'string', 'max:255'],
+
+            'phone' => ['required', 'string', 'max:20'],
 
             'email' => [
                 'required',
@@ -38,52 +37,35 @@ class RegisteredUserController extends Controller
                 'unique:' . User::class,
             ],
 
-            'phone' => [
-                'nullable',
-                'string',
-                'max:20',
-            ],
-
-            // Admin tidak boleh mendaftar melalui form publik
-            'role' => [
-                'required',
-                Rule::in([
-                    User::ROLE_USER,
-                    User::ROLE_PENJUAL,
-                ]),
-            ],
-
-            'password' => [
-                'required',
-                'confirmed',
-                Rules\Password::defaults(),
-            ],
+            'password' => ['required', Rules\Password::defaults()],
         ]);
 
-        // Membuat akun baru
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'password' => Hash::make($request->password),
+        $user = DB::transaction(function () use ($request) {
+            // Semua pendaftar publik otomatis jadi pembeli
+            Role::firstOrCreate([
+                'name' => User::ROLE_USER,
+                'guard_name' => 'web',
+            ]);
 
-            // Akun baru otomatis aktif
-            'is_active' => true,
-        ]);
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'password' => Hash::make($request->password),
+                'is_active' => true,
+            ]);
 
-        // Memberikan role sesuai pilihan registrasi
-        $user->assignRole($request->role);
+            $user->assignRole(User::ROLE_USER);
 
-        // Menjalankan event registrasi
+            return $user;
+        });
+
         event(new Registered($user));
 
-        // Login otomatis setelah registrasi
         Auth::login($user);
 
-        // Regenerasi session untuk keamanan
         $request->session()->regenerate();
 
-        // Redirect berdasarkan role pengguna
         return redirect()->route($user->dashboardRoute());
     }
 }
