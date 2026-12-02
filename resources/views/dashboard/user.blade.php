@@ -375,6 +375,26 @@
     <header class="sticky top-0 z-50 bg-white border-b border-blue-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
+            <div class="flex items-center gap-3 min-w-0">
+        <button type="button"
+                id="sidebarToggle"
+                onclick="toggleUserSidebar()"
+                aria-label="Buka menu Aktivitas Marketplace"
+                aria-controls="userSidebar"
+                aria-expanded="false"
+                class="w-11 h-11 flex items-center justify-center
+                    rounded-xl bg-blue-100 text-blue-800
+                    hover:bg-blue-200 transition">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                width="24" height="24" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+
             <a href="{{ url('/') }}" class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-xl"
                      style="background-color:#123BA5;color:#ffffff;">
@@ -390,6 +410,7 @@
                     </p>
                 </div>
             </a>
+            </div>
 
             <nav class="hidden md:flex items-center gap-8">
                 <a href="{{ url('/') }}" class="font-semibold text-blue-900 hover:text-blue-600">
@@ -424,6 +445,88 @@
 
         </div>
     </header>
+
+    {{-- OVERLAY --}}
+    <div id="sidebarOverlay"
+        onclick="toggleUserSidebar(false)"
+        class="fixed inset-0 z-40 hidden bg-black/40">
+    </div>
+
+    {{-- SIDEBAR AKTIVITAS MARKETPLACE --}}
+    <aside id="userSidebar"
+        class="fixed top-0 left-0 z-50 h-screen w-72
+                bg-white shadow-2xl
+                -translate-x-full transform
+                transition-transform duration-300 ease-in-out
+                overflow-y-auto"
+        style="height: 100vh; min-height: 100vh; bottom: 0; background-color: #ffffff;">
+
+        <div class="flex items-center justify-between
+                    px-6 py-6 border-b border-blue-100">
+
+            <div>
+                <h2 class="text-lg font-extrabold text-blue-950">
+                    Aktivitas Marketplace
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">
+                    Kelola aktivitas akunmu
+                </p>
+            </div>
+
+            <button type="button"
+                    onclick="toggleUserSidebar(false)"
+                    aria-label="Tutup menu"
+                    class="p-2 rounded-lg text-blue-800
+                        hover:bg-blue-100">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+
+        <nav class="px-4 py-5 space-y-2">
+
+            <a href="{{ route('catalog.index') }}"
+            class="flex items-center gap-3 p-3 rounded-xl
+                    text-blue-900 font-semibold hover:bg-blue-100 transition">
+                🛍️ Belanja Barang
+            </a>
+
+            <a href="{{ route('user.orders.index') }}"
+            class="flex items-center gap-3 p-3 rounded-xl
+                    text-blue-900 font-semibold hover:bg-blue-100 transition">
+                📦 Pembelian Saya
+            </a>
+
+            <a href="{{ route('user.iklan.index') }}"
+            class="flex items-center gap-3 p-3 rounded-xl
+                    text-blue-900 font-semibold hover:bg-blue-100 transition">
+                📢 Iklan Saya
+            </a>
+
+            <a href="{{ route('user.products.create') }}"
+            class="flex items-center gap-3 p-3 rounded-xl
+                    text-blue-900 font-semibold hover:bg-blue-100 transition">
+                ➕ Jual Barang
+            </a>
+
+            <a href="{{ route('user.products.index') }}"
+            class="flex items-center gap-3 p-3 rounded-xl
+                    text-blue-900 font-semibold hover:bg-blue-100 transition">
+                📦 Barang Saya
+            </a>
+
+            <a href="{{ route('user.sales.orders.index') }}"
+            class="flex items-center gap-3 p-3 rounded-xl
+                    text-blue-900 font-semibold hover:bg-blue-100 transition">
+                🚚 Pesanan Masuk
+            </a>
+
+        </nav>
+    </aside>
+
 
     <main>
 
@@ -555,29 +658,12 @@
                     </span>
 
                     <h2 class="mt-2 text-2xl md:text-3xl font-extrabold text-blue-950">
-                        Produk Promosi
+                        SPONSORED !
                     </h2>
 
                     <p class="mt-2 text-blue-600 text-sm">
-                        Temukan produk pilihan yang sedang dipromosikan.
+                        TEMUKKAN PILIHAN BARANG KEBUTUHANMU SEKARANG JUGA !
                     </p>
-                </div>
-
-                <div class="flex gap-2 flex-shrink-0">
-                    <button type="button"
-                            onclick="geserPromo(-1)"
-                            aria-label="Geser ke kiri"
-                            class="w-10 h-10 rounded-full border border-blue-300 bg-white text-blue-900 hover:bg-blue-100 transition font-bold">
-                        &#10094;
-                    </button>
-
-                    <button type="button"
-                            onclick="geserPromo(1)"
-                            aria-label="Geser ke kanan"
-                            class="w-10 h-10 rounded-full text-white transition font-bold"
-                            style="background-color:#123BA5;">
-                        &#10095;
-                    </button>
                 </div>
             </div>
 
@@ -615,8 +701,10 @@
 
                                 @endif
 
-                                <span class="absolute top-4 left-4 px-3 py-1.5 rounded-full text-white text-xs font-bold"
-                                      style="background-color:#123BA5;">
+                                <span class="absolute z-10 inline-flex items-center
+                                            px-3 py-1.5 rounded-full
+                                            text-white text-xs font-bold shadow-sm"
+                                    style="top: 10px; left: 10px; background-color: #123BA5;">
                                     PROMOSI
                                 </span>
                             </div>
@@ -667,10 +755,6 @@
 
             </div>
 
-            <p class="text-center text-xs text-blue-500 mt-2">
-                Geser untuk melihat produk promosi lainnya.
-            </p>
-
         </section>
 
         {{-- KATEGORI --}}
@@ -713,101 +797,232 @@
                     </a>
 
                 @endforeach
-
+ 
             </div>
 
         </section>
 
-        {{-- PRODUK TERBARU --}}
+        {{-- ==========================================
+            PAKET PROMOSI SEKENOVA - PREMIUM
+        =========================================== --}}
 
-        <section class="max-w-7xl mx-auto px-6 py-12">
+        @php
+            $adPackages = \App\Models\AdPackage::query()
+                ->where('is_active', true)
+                ->whereIn('duration_days', [3, 5, 7])
+                ->orderBy('duration_days')
+                ->get();
+        @endphp
 
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-                <div>
-                    <span class="text-sm font-bold tracking-widest uppercase text-blue-600">
-                        Latest Products
-                    </span>
+        <section class="max-w-7xl mx-auto px-6 py-16 pb-14">
 
-                    <h2 class="mt-2 text-2xl md:text-3xl font-extrabold text-blue-950">
-                        Produk Terbaru
-                    </h2>
+            {{-- HEADER --}}
+            <div class="text-center" style="margin-bottom: 60px !important;">
 
-                    <p class="mt-2 text-blue-600">
-                        Pilihan barang terbaru dari pengguna SEKENOVA.
-                    </p>
-                </div>
+                <span class="block text-sm font-bold tracking-widest
+                            uppercase text-blue-600 mb-4">
+                    ADVERTISING PACKAGES
+                </span>
 
-                <a href="{{ route('catalog.index') }}"
-                   class="font-bold text-blue-800 hover:text-blue-600">
-                    Lihat Semua →
-                </a>
+                <h2 class="text-3xl md:text-4xl font-extrabold
+                        text-blue-950 leading-tight">
+                    Pilih Paket Promosi Terbaikmu
+                </h2>
+
+                <p class="mt-6 text-sm md:text-base text-slate-600
+                        max-w-2xl mx-auto leading-relaxed">
+                    Bantu barang jualanmu lebih mudah ditemukan pengguna SEKENOVA.
+                    Pilih durasi promosi sesuai kebutuhan dan anggaranmu.
+                </p>
+
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            {{-- DAFTAR PAKET --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch"
+                style="margin-top: 20px !important;">
 
-                @forelse($latestProducts as $product)
+                @forelse($adPackages as $package)
 
-                    <a href="{{ route('catalog.show', $product) }}"
-                       class="bg-white rounded-2xl border border-blue-200 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1 transition group">
+                    @php
+                        $isRecommended = (int) $package->duration_days === 5;
+                        $isBestValue = (int) $package->duration_days === 7;
+                    @endphp
 
-                        @if($product->image)
+                    <div class="relative bg-white rounded-2xl overflow-hidden
+                                flex flex-col h-full
+                                transition duration-300 hover:-translate-y-1
+                                hover:shadow-xl
+                                {{ $isRecommended
+                                    ? 'border-2 border-blue-600 shadow-lg'
+                                    : 'border border-blue-200 shadow-sm' }}">
 
-                            <img
-                                src="{{ $getImageUrl($product->image) }}"
-                                alt="{{ $product->name }}"
-                                loading="lazy"
-                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                                class="w-full h-44 sm:h-52 object-cover"
-                            >
+                        {{-- LABEL PAKET --}}
+                        <div class="h-14 px-7 pt-4 flex items-center justify-end">
 
-                            <div class="hidden w-full h-44 sm:h-52 bg-blue-100 items-center justify-center text-blue-500">
-                                Foto tidak dapat dimuat
-                            </div>
+                            @if($isRecommended)
+                                <span class="bg-blue-600 text-white text-xs
+                                            font-bold px-4 py-1.5 rounded-full">
+                                    ★ Rekomendasi
+                                </span>
 
-                        @else
-
-                            <div class="w-full h-44 sm:h-52 bg-blue-100 flex items-center justify-center text-blue-500">
-                                Foto belum tersedia
-                            </div>
-
+                        @elseif($isBestValue)
+                            <span class="inline-flex items-center justify-center
+                                        bg-blue-100 text-blue-800 text-xs
+                                        font-bold px-4 py-2 rounded-full
+                                        whitespace-nowrap">
+                                Lebih Hemat per Hari
+                            </span>
                         @endif
 
-                        <div class="p-4">
-                            <p class="text-xs text-blue-500">
-                                {{ $product->category }}
-                            </p>
-
-                            <h3 class="font-bold text-blue-900 mt-2 truncate">
-                                {{ $product->name }}
-                            </h3>
-
-                            <p class="text-lg font-extrabold text-blue-900 mt-3">
-                                Rp{{ number_format($product->price, 0, ',', '.') }}
-                            </p>
-
-                            <p class="text-xs text-blue-500 mt-2">
-                                Kondisi:
-                                {{ ucfirst(str_replace('_', ' ', $product->condition)) }}
-                            </p>
                         </div>
 
-                    </a>
+                        {{-- KONTEN UTAMA --}}
+                        <div class="px-7 pb-6 flex-1">
+
+                            <div class="w-12 h-12 bg-blue-100 rounded-xl
+                                        flex items-center justify-center mb-5">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    width="24" height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="#123BA5"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
+
+                                    <path d="m3 11 18-5-5 18-4-9-9-4Z"/>
+                                    <path d="m12 15 4-4"/>
+                                </svg>
+
+                            </div>
+
+                            <h3 class="text-xl font-extrabold text-blue-950">
+                                {{ $package->name }}
+                            </h3>
+
+                            <p class="text-sm text-slate-500 mt-2">
+                                {{ $package->duration_days }} hari masa promosi
+                            </p>
+
+                            {{-- HARGA --}}
+                            <div class="mt-6 flex flex-wrap items-end gap-2">
+
+                                <span class="text-3xl font-extrabold
+                                            text-blue-900 leading-tight">
+                                    Rp{{ number_format($package->price, 0, ',', '.') }}
+                                </span>
+
+                                <span class="text-sm text-slate-500 mb-1">
+                                    / paket
+                                </span>
+
+                            </div>
+
+                            <p class="text-xs text-slate-500 mt-2">
+                                Sekitar
+                                Rp{{ number_format($package->price / $package->duration_days, 0, ',', '.') }}
+                                per hari
+                            </p>
+
+                            <p class="text-sm text-slate-600 mt-6 leading-relaxed">
+                                {{ $package->description ?: 'Promosikan produk agar lebih mudah ditemukan pengguna SEKENOVA.' }}
+                            </p>
+
+                        </div>
+
+                        {{-- KEUNTUNGAN PAKET --}}
+                        <div class="border-t border-blue-100
+                                    bg-blue-50/50 px-7 py-6">
+
+                            <p class="font-bold text-sm text-blue-950 mb-4">
+                                Keuntungan Paket
+                            </p>
+
+                            <ul class="space-y-3 text-sm text-slate-700">
+
+                                <li class="flex items-start gap-3">
+                                    <span class="text-blue-600 font-extrabold">✓</span>
+                                    <span>Tampil di Sponsored Products</span>
+                                </li>
+
+                                <li class="flex items-start gap-3">
+                                    <span class="text-blue-600 font-extrabold">✓</span>
+                                    <span>Promosi selama {{ $package->duration_days }} hari</span>
+                                </li>
+
+                                <li class="flex items-start gap-3">
+                                    <span class="text-blue-600 font-extrabold">✓</span>
+                                    <span>Durasi dimulai ketika iklan tayang</span>
+                                </li>
+
+                                <li class="flex items-start gap-3">
+                                    <span class="text-blue-600 font-extrabold">✓</span>
+                                    <span>Antrean otomatis jika slot penuh</span>
+                                </li>
+
+                            </ul>
+
+                        {{-- TOMBOL DAFTAR IKLAN UNTUK SEMUA PAKET --}}
+                        <a href="{{ route('user.iklan.create', ['paket' => $package->id]) }}"
+                        class="mt-6 flex items-center justify-center
+                                w-full px-5 py-3 rounded-xl
+                                font-bold text-sm transition
+                                {{ $isRecommended
+                                    ? 'bg-blue-700 hover:bg-blue-800'
+                                    : 'bg-blue-100 hover:bg-blue-200' }}"
+                        style="{{ $isRecommended
+                            ? 'background-color:#1d4ed8; color:#ffffff;'
+                            : 'background-color:#dbeafe; color:#1e40af;' }}">
+                            Daftar Iklan
+                        </a>
+
+                        </div>
+
+                    </div>
 
                 @empty
 
-                    <div class="col-span-full bg-white border border-blue-200 rounded-2xl p-12 text-center">
-                        <div class="text-5xl mb-4">📦</div>
+                    <div class="md:col-span-2 xl:col-span-3
+                                bg-white border border-blue-200
+                                rounded-2xl p-10 text-center">
 
-                        <h3 class="font-bold text-blue-900 text-lg">
-                            Belum Ada Produk
+                        <h3 class="font-bold text-blue-950 text-lg">
+                            Belum Ada Paket Promosi
                         </h3>
 
-                        <p class="text-blue-600 text-sm mt-2">
-                            Produk yang telah disetujui Admin akan tampil di sini.
+                        <p class="text-sm text-slate-500 mt-2">
+                            Paket promosi akan tersedia setelah
+                            diaktifkan Admin Keuangan.
                         </p>
+
                     </div>
 
                 @endforelse
+
+            </div>
+
+            {{-- INFORMASI DAN SYARAT --}}
+            <div id="syarat-promosi"
+                class="mt-8 bg-blue-50 border border-blue-200
+                        rounded-2xl px-7 py-6 scroll-mt-28">
+
+                <h3 class="font-bold text-blue-950">
+                    Cara Mengajukan Promosi
+                </h3>
+
+                <p class="text-sm text-blue-900 mt-3 leading-relaxed">
+                    Pilih barang milikmu yang sudah disetujui Admin 1,
+                    kemudian pilih paket promosi yang tersedia.
+                    Setelah pembayaran diverifikasi Admin Keuangan,
+                    iklan akan mendapatkan slot tayang atau masuk antrean.
+                </p>
+
+                <p class="text-sm text-blue-800 mt-3 leading-relaxed">
+                    Maksimal 3 produk promosi aktif secara bersamaan.
+                    Masa promosi baru dihitung ketika iklan mulai tayang,
+                    sehingga waktu menunggu antrean tidak mengurangi durasi paket.
+                </p>
 
             </div>
 
@@ -1022,28 +1237,30 @@
 
     </footer>
 
-    {{-- JAVASCRIPT CAROUSEL --}}
-
     <script>
-        function geserPromo(arah) {
-            const slider = document.getElementById('promoSlider');
+        function toggleUserSidebar(forceOpen = null) {
+            const sidebar = document.getElementById('userSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggle = document.getElementById('sidebarToggle');
 
-            if (!slider) {
-                return;
-            }
+            if (!sidebar || !overlay) return;
 
-            const card = slider.querySelector('.promo-card');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            const shouldOpen = forceOpen === null ? !isOpen : forceOpen;
 
-            const jarak = card
-                ? card.offsetWidth + 20
-                : slider.clientWidth * 0.85;
+            sidebar.classList.toggle('-translate-x-full', !shouldOpen);
+            overlay.classList.toggle('hidden', !shouldOpen);
 
-            slider.scrollBy({
-                left: arah * jarak,
-                behavior: 'smooth'
-            });
+            toggle?.setAttribute('aria-expanded', String(shouldOpen));
+            document.body.style.overflow = shouldOpen ? 'hidden' : '';
         }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                toggleUserSidebar(false);
+            }
+        });
     </script>
 
 </body>
-</html>
+</html> 

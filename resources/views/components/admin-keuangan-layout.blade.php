@@ -327,6 +327,30 @@
                     <span>Paket Iklan</span>
                 </a>
 
+                {{-- MENU VERIFIKASI IKLAN --}}
+                <a href="{{ route('admin-keuangan.verifikasi-iklan.index') }}"
+                class="flex items-center gap-3 px-4 py-3 rounded-xl
+                {{ request()->routeIs('admin-keuangan.verifikasi-iklan.*')
+                    ? 'bg-white text-blue-800 font-bold'
+                    : 'text-white hover:bg-blue-800' }}">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="20" height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="w-5 h-5 flex-shrink-0">
+                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                    <path d="M3 10h18"/>
+                    <path d="m9 15 2 2 4-4"/>
+                </svg>
+
+                <span>Verifikasi Iklan</span>
+                </a>
+                
                 {{-- LAPORAN IKLAN --}}
                 <a href="{{ route('admin-keuangan.laporan-iklan.index') }}"
                 class="nav-link {{ request()->routeIs('admin-keuangan.laporan-iklan.*') ? 'nav-active' : '' }}">

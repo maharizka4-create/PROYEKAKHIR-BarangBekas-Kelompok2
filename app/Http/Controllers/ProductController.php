@@ -13,26 +13,58 @@ use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
-    // Daftar produk milik penjual
+    /*
+    |--------------------------------------------------------------------------
+    | MENENTUKAN ROUTE PRODUK
+    |--------------------------------------------------------------------------
+    | Akun User menggunakan user.products.*
+    | Route Penjual lama tetap didukung agar tidak merusak
+    | fitur yang mungkin masih digunakan bagian lain.
+    */
+
+    private function productRoute(Request $request): string
+    {
+        return $request->is('user/*')
+            ? 'user.products'
+            : 'penjual.products';
+    }
+
+    // ==========================================
+    // DAFTAR BARANG MILIK USER
+    // ==========================================
     public function index(Request $request): View
     {
-        $products = Product::where('user_id', $request->user()->id)
+        $products = Product::query()
+            ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate(10);
 
-        return view('penjual.products.index', compact('products'));
+        return view(
+            'penjual.products.index',
+            compact('products')
+        );
     }
 
-    // Form tambah produk
+    // ==========================================
+    // FORM JUAL BARANG
+    // ==========================================
     public function create(): View
     {
         $product = new Product();
-        $categories = Category::orderBy('name')->get();
 
-        return view('penjual.products.create', compact('product', 'categories'));
+        $categories = Category::query()
+            ->orderBy('name')
+            ->get();
+
+        return view(
+            'penjual.products.create',
+            compact('product', 'categories')
+        );
     }
 
-    // Simpan produk
+    // ==========================================
+    // SIMPAN BARANG BARU
+    // ==========================================
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validasi($request);
@@ -40,88 +72,130 @@ class ProductController extends Controller
         $data = $this->mapData($validated);
 
         $data['user_id'] = $request->user()->id;
+
+        // Barang baru harus disetujui Admin 1.
         $data['status'] = Product::MENUNGGU;
 
-        // Upload foto ke Supabase Storage
+        // Upload foto ke Supabase Storage.
         if ($request->hasFile('foto')) {
-            $data['image'] = Storage::disk('supabase')->putFile(
-                'products',
-                $request->file('foto')
-            );
+            $data['image'] = Storage::disk('supabase')
+                ->putFile(
+                    'products',
+                    $request->file('foto')
+                );
         }
 
         Product::create($data);
 
         return redirect()
-            ->route('penjual.products.index')
-            ->with('success', 'Produk berhasil ditambahkan dan menunggu persetujuan Admin.');
+            ->route($this->productRoute($request) . '.index')
+            ->with(
+                'success',
+                'Barang berhasil ditambahkan dan menunggu persetujuan Admin 1.'
+            );
     }
 
-    // Detail produk
-    public function show(Request $request, Product $product): View
-    {
+    // ==========================================
+    // DETAIL BARANG
+    // ==========================================
+    public function show(
+        Request $request,
+        Product $product
+    ): View {
         $this->authorizeOwner($request, $product);
 
-        return view('penjual.products.show', compact('product'));
+        return view(
+            'penjual.products.show',
+            compact('product')
+        );
     }
 
-    // Form edit
-    public function edit(Request $request, Product $product): View
-    {
+    // ==========================================
+    // FORM EDIT BARANG
+    // ==========================================
+    public function edit(
+        Request $request,
+        Product $product
+    ): View {
         $this->authorizeOwner($request, $product);
 
-        $categories = Category::orderBy('name')->get();
+        $categories = Category::query()
+            ->orderBy('name')
+            ->get();
 
-        return view('penjual.products.edit', compact('product', 'categories'));
+        return view(
+            'penjual.products.edit',
+            compact('product', 'categories')
+        );
     }
 
-    // Update produk
-    public function update(Request $request, Product $product): RedirectResponse
-    {
+    // ==========================================
+    // UPDATE BARANG
+    // ==========================================
+    public function update(
+        Request $request,
+        Product $product
+    ): RedirectResponse {
         $this->authorizeOwner($request, $product);
 
         $validated = $this->validasi($request);
+
         $data = $this->mapData($validated);
 
         $fotoLama = $product->image;
 
-        // Upload foto baru ke Supabase
+        // Upload foto baru jika User menggantinya.
         if ($request->hasFile('foto')) {
-            $data['image'] = Storage::disk('supabase')->putFile(
-                'products',
-                $request->file('foto')
-            );
+            $data['image'] = Storage::disk('supabase')
+                ->putFile(
+                    'products',
+                    $request->file('foto')
+                );
         }
 
-        // Setelah diedit, barang diperiksa ulang oleh admin
+        // Barang yang diedit harus diperiksa ulang Admin 1.
         $data['status'] = Product::MENUNGGU;
         $data['alasan_penolakan'] = null;
 
         $product->update($data);
 
-        // Hapus foto lama jika foto baru berhasil diunggah
+        // Hapus foto lama setelah update berhasil.
         if ($request->hasFile('foto') && $fotoLama) {
             Storage::disk('supabase')->delete($fotoLama);
         }
 
         return redirect()
-            ->route('penjual.products.index')
-            ->with('success', 'Barang berhasil diperbarui dan menunggu persetujuan Admin.');
+            ->route($this->productRoute($request) . '.index')
+            ->with(
+                'success',
+                'Barang berhasil diperbarui dan menunggu persetujuan Admin 1.'
+            );
     }
 
-    // Hapus produk
-    public function destroy(Request $request, Product $product): RedirectResponse
-    {
+    // ==========================================
+    // HAPUS BARANG
+    // ==========================================
+    public function destroy(
+        Request $request,
+        Product $product
+    ): RedirectResponse {
         $this->authorizeOwner($request, $product);
 
-        // Barang yang pernah dipesan tidak boleh dihapus
-        if (OrderItem::where('product_id', $product->id)->exists()) {
+        // Barang yang pernah dipesan tidak boleh dihapus.
+        if (
+            OrderItem::query()
+                ->where('product_id', $product->id)
+                ->exists()
+        ) {
             return redirect()
-                ->route('penjual.products.index')
-                ->with('error', 'Barang ini sudah pernah dipesan sehingga tidak bisa dihapus.');
+                ->route($this->productRoute($request) . '.index')
+                ->with(
+                    'error',
+                    'Barang ini sudah pernah dipesan sehingga tidak bisa dihapus.'
+                );
         }
 
-        // Hapus foto dari Supabase
+        // Hapus foto dari Supabase.
         if ($product->image) {
             Storage::disk('supabase')->delete($product->image);
         }
@@ -129,11 +203,16 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()
-            ->route('penjual.products.index')
-            ->with('success', 'Barang berhasil dihapus.');
+            ->route($this->productRoute($request) . '.index')
+            ->with(
+                'success',
+                'Barang berhasil dihapus.'
+            );
     }
 
-    // Validasi input form
+    // ==========================================
+    // VALIDASI FORM
+    // ==========================================
     private function validasi(Request $request): array
     {
         return $request->validate([
@@ -142,16 +221,47 @@ class ProductController extends Controller
                 'string',
                 Rule::exists('categories', 'name'),
             ],
-            'nama' => ['required', 'string', 'max:255'],
-            'deskripsi' => ['required', 'string'],
-            'kondisi' => ['required', 'in:seperti_baru,baik,cukup'],
-            'harga' => ['required', 'numeric', 'min:1'],
-            'stok' => ['required', 'integer', 'min:1'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+
+            'nama' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'deskripsi' => [
+                'required',
+                'string',
+            ],
+
+            'kondisi' => [
+                'required',
+                'in:seperti_baru,baik,cukup',
+            ],
+
+            'harga' => [
+                'required',
+                'numeric',
+                'min:1',
+            ],
+
+            'stok' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+
+            'foto' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
         ]);
     }
 
-    // Sesuaikan nama input form dengan kolom database
+    // ==========================================
+    // MAPPING INPUT KE DATABASE
+    // ==========================================
     private function mapData(array $validated): array
     {
         return [
@@ -164,12 +274,18 @@ class ProductController extends Controller
         ];
     }
 
-    // Pastikan produk milik penjual yang sedang login
-    private function authorizeOwner(Request $request, Product $product): void
-    {
+    // ==========================================
+    // KEAMANAN KEPEMILIKAN BARANG
+    // ==========================================
+    private function authorizeOwner(
+        Request $request,
+        Product $product
+    ): void {
         abort_unless(
-            (int) $product->user_id === (int) $request->user()->id,
-            403
+            (int) $product->user_id ===
+            (int) $request->user()->id,
+            403,
+            'Kamu tidak memiliki akses ke barang ini.'
         );
     }
 }

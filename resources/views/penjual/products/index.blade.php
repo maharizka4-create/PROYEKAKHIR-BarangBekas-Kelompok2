@@ -20,7 +20,7 @@
                     Kelola barang bekas yang kamu jual di SEKENOVA.
                 </p>
 
-                <a href="{{ route('penjual.products.create') }}"
+                <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.create' : 'penjual.products.create')}}"
                    class="inline-flex items-center gap-2 bg-coklat-800 hover:bg-coklat-900 text-white px-5 py-2.5 rounded-xl
                           text-sm font-semibold transition self-start
                           focus:outline-none focus-visible:ring-2 focus-visible:ring-coklat-500 focus-visible:ring-offset-2">
@@ -142,27 +142,29 @@
                                     <div class="flex items-center gap-3 whitespace-nowrap">
 
                                         {{-- DETAIL --}}
-                                        <a href="{{ route('penjual.products.show', $product) }}"
+                                        <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.show' : 'penjual.products.show', $product) }}"
                                            class="font-semibold text-coklat-700 hover:text-coklat-900">
                                             Detail
                                         </a>
 
                                         {{-- PROMOSIKAN --}}
                                         @if ($product->status === 'approved')
-                                            <a href="{{ route('penjual.products.promosikan', $product) }}"
+                                            <a href="{{request()->routeIs('user.products.*')
+                                                        ? route('user.dashboard') . '#syarat-promosi'
+                                                        : route('penjual.products.promosikan', $product)  }}"
                                                class="font-semibold text-blue-700 hover:text-blue-900">
                                                 Promosikan
                                             </a>
                                         @endif
 
                                         {{-- EDIT --}}
-                                        <a href="{{ route('penjual.products.edit', $product) }}"
+                                        <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.edit' : 'penjual.products.edit', $product) }}"
                                            class="font-semibold text-coklat-700 hover:text-coklat-900">
                                             Edit
                                         </a>
 
                                         {{-- HAPUS --}}
-                                        <form action="{{ route('penjual.products.destroy', $product) }}"
+                                        <form action="{{ route(request()->routeIs('user.products.*') ? 'user.products.destroy' : 'penjual.products.destroy', $product) }}"
                                               method="POST"
                                               onsubmit="return confirm('Hapus barang ini?')">
 

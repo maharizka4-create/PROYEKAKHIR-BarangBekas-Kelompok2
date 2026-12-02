@@ -259,30 +259,12 @@
                     </span>
 
                     <h2 class="mt-2 text-2xl md:text-3xl font-extrabold text-blue-950">
-                        Produk Promosi
+                        SPONSORED !
                     </h2>
 
                     <p class="mt-2 text-blue-600 text-sm">
-                        Temukan produk pilihan yang sedang dipromosikan.
+                        TEMUKKAN PILIHAN BARANG KEBUTUHANMU SEKARANG JUGA !
                     </p>
-
-                </div>
-
-                <div class="flex gap-2 flex-shrink-0">
-
-                    <button type="button"
-                            onclick="geserPromo(-1)"
-                            aria-label="Geser ke kiri"
-                            class="w-10 h-10 rounded-full border border-blue-300 bg-white text-blue-900 hover:bg-blue-100 transition font-bold">
-                        &#10094;
-                    </button>
-
-                    <button type="button"
-                            onclick="geserPromo(1)"
-                            aria-label="Geser ke kanan"
-                            class="w-10 h-10 rounded-full text-white transition font-bold" style="background-color:#123BA5;">
-                        &#10095;
-                    </button>
 
                 </div>
 
@@ -300,6 +282,14 @@
                            class="promo-card snap-start bg-white border border-blue-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition group">
 
                             <div class="relative">
+
+                                {{-- BADGE PROMOSI: di pojok atas foto, tidak menimpa kategori --}}
+                                <span class="absolute z-10 inline-flex items-center
+                                            px-3 py-1.5 rounded-full
+                                            text-white text-xs font-bold shadow-sm"
+                                    style="top: 10px; left: 10px; background-color: #123BA5;">
+                                    PROMOSI
+                                </span>
 
                                 @if($ad->product->image)
 
@@ -322,11 +312,6 @@
                                     </div>
 
                                 @endif
-
-                                <span class="absolute top-4 left-4 px-3 py-1.5 rounded-full text-white text-xs font-bold" style="background-color:#123BA5;">
-                                    PROMOSI
-                                </span>
-
                             </div>
 
                             <div class="p-5">
@@ -391,14 +376,7 @@
                 </div>
 
             @endforelse
-
-
             </div>
-
-            <p class="text-center text-xs text-blue-500 mt-2">
-                Geser untuk melihat produk promosi lainnya.
-            </p>
-
         </section>
 
 

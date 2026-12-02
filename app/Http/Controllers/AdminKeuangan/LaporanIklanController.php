@@ -3,130 +3,84 @@
 namespace App\Http\Controllers\AdminKeuangan;
 
 use App\Http\Controllers\Controller;
-use App\Models\Ad;
-use App\Models\AdPackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class LaporanIklanController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        // VALIDASI FILTER
         $validated = $request->validate([
-            'dari' => ['nullable', 'date'],
-            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
-            'status' => [
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_akhir' => [
                 'nullable',
-                'in:' . implode(',', [
-                    Ad::MENUNGGU_PEMBAYARAN,
-                    Ad::MENUNGGU_VERIFIKASI,
-                    Ad::AKTIF,
-                    Ad::SELESAI,
-                    Ad::DITOLAK,
-                    Ad::DIBATALKAN,
-                ]),
-            ],
-            'payment_status' => [
-                'nullable',
-                'in:' . implode(',', [
-                    Ad::PEMBAYARAN_MENUNGGU,
-                    Ad::PEMBAYARAN_DIBAYAR,
-                    Ad::PEMBAYARAN_DITOLAK,
-                ]),
+                'date',
+                'after_or_equal:tanggal_mulai',
             ],
         ]);
 
-        // QUERY UTAMA IKLAN
-        $query = Ad::query()
-            ->with([
-                'user',
-                'product',
-                'package',
-            ])
-            ->when($request->filled('dari'), function ($q) use ($request) {
-                $q->whereDate('created_at', '>=', $request->dari);
+        $tanggalMulai = $validated['tanggal_mulai'] ?? null;
+        $tanggalAkhir = $validated['tanggal_akhir'] ?? null;
+
+        // Laporan pendapatan berdasarkan tanggal pembayaran.
+        $dibayar = DB::table('ads')
+            ->where('payment_status', 'lunas')
+            ->whereNotNull('paid_at')
+            ->when($tanggalMulai, function ($query) use ($tanggalMulai) {
+                $query->whereDate('paid_at', '>=', $tanggalMulai);
             })
-            ->when($request->filled('sampai'), function ($q) use ($request) {
-                $q->whereDate('created_at', '<=', $request->sampai);
-            })
-            ->when($request->filled('status'), function ($q) use ($request) {
-                $q->where('status', $request->status);
-            })
-            ->when($request->filled('payment_status'), function ($q) use ($request) {
-                $q->where('payment_status', $request->payment_status);
+            ->when($tanggalAkhir, function ($query) use ($tanggalAkhir) {
+                $query->whereDate('paid_at', '<=', $tanggalAkhir);
             });
 
-        // TOTAL IKLAN
-        $totalIklan = (clone $query)->count();
+        $totalPendapatan = (clone $dibayar)->sum('price');
+        $transaksiBerhasil = (clone $dibayar)->count();
 
-        // IKLAN AKTIF
-        $iklanAktif = (clone $query)
-            ->where('status', Ad::AKTIF)
-            ->count();
-
-        // IKLAN SELESAI
-        $iklanSelesai = (clone $query)
-            ->where('status', Ad::SELESAI)
-            ->count();
-
-        // TOTAL PENDAPATAN DARI IKLAN YANG SUDAH DIBAYAR
-        $totalPendapatan = (clone $query)
-            ->where('payment_status', Ad::PEMBAYARAN_DIBAYAR)
+        $pendapatanBulanIni = DB::table('ads')
+            ->where('payment_status', 'lunas')
+            ->whereNotNull('paid_at')
+            ->whereYear('paid_at', now()->year)
+            ->whereMonth('paid_at', now()->month)
             ->sum('price');
 
-        // JUMLAH IKLAN BERDASARKAN STATUS
-        $perStatus = (clone $query)
-            ->selectRaw('status, COUNT(*) as jumlah')
-            ->groupBy('status')
-            ->pluck('jumlah', 'status');
+        $menungguPembayaran = DB::table('ads')
+            ->where('payment_status', 'menunggu_pembayaran')
+            ->count();
 
-        // JUMLAH IKLAN BERDASARKAN STATUS PEMBAYARAN
-        $perPembayaran = (clone $query)
-            ->selectRaw('payment_status, COUNT(*) as jumlah')
-            ->groupBy('payment_status')
-            ->pluck('jumlah', 'payment_status');
+        // Rekap pendapatan berdasarkan paket saat transaksi terjadi.
+        $rekapPaket = (clone $dibayar)
+            ->select(
+                'package_name',
+                'duration_days',
+                DB::raw('COUNT(*) as jumlah_transaksi'),
+                DB::raw('SUM(price) as total_pendapatan')
+            )
+            ->groupBy('package_name', 'duration_days')
+            ->orderBy('duration_days')
+            ->get();
 
-        // DAFTAR IKLAN
-        $ads = $query
-            ->latest()
+        // Riwayat pembayaran sukses.
+        $riwayat = (clone $dibayar)
+            ->leftJoin('users', 'ads.user_id', '=', 'users.id')
+            ->select(
+                'ads.*',
+                'users.name as nama_pengguna'
+            )
+            ->orderByDesc('ads.paid_at')
+            ->orderByDesc('ads.id')
             ->paginate(10)
             ->withQueryString();
 
-        // STATISTIK PAKET IKLAN
-        $totalPaket = AdPackage::count();
-
-        $paketAktif = AdPackage::where('is_active', true)->count();
-
-        $paketNonaktif = AdPackage::where('is_active', false)->count();
-
-        // JUMLAH PEMBELIAN SETIAP PAKET
-        $purchaseCounts = Ad::query()
-            ->select('ad_package_id')
-            ->selectRaw('COUNT(*) as total')
-            ->whereNotNull('ad_package_id')
-            ->groupBy('ad_package_id')
-            ->pluck('total', 'ad_package_id');
-
-        // DAFTAR PAKET
-        $packages = AdPackage::query()
-            ->orderBy('name')
-            ->get();
-
         return view('admin-keuangan.laporan-iklan.index', compact(
-            'ads',
-            'packages',
-            'totalIklan',
-            'iklanAktif',
-            'iklanSelesai',
             'totalPendapatan',
-            'perStatus',
-            'perPembayaran',
-            'totalPaket',
-            'paketAktif',
-            'paketNonaktif',
-            'purchaseCounts',
-            'validated'
+            'transaksiBerhasil',
+            'pendapatanBulanIni',
+            'menungguPembayaran',
+            'rekapPaket',
+            'riwayat',
+            'tanggalMulai',
+            'tanggalAkhir'
         ));
     }
 }
