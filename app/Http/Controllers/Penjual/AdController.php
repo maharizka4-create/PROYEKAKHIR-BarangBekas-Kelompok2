@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Http\Controllers\Penjual;
@@ -13,7 +14,20 @@ use Illuminate\View\View;
 class AdController extends Controller
 {
     /**
-     * Menampilkan pilihan paket iklan untuk produk.
+     * Menampilkan daftar promosi milik penjual.
+     */
+    public function index(Request $request): View
+    {
+        $promotions = Ad::with(['product', 'package'])
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->paginate(10);
+
+        return view('penjual.iklan.index', compact('promotions'));
+    }
+
+    /**
+     * Menampilkan pilihan paket iklan.
      */
     public function create(Request $request, Product $product): View
     {
@@ -29,14 +43,11 @@ class AdController extends Controller
             ->orderBy('price')
             ->get();
 
-        return view('penjual.iklan.create', compact(
-            'product',
-            'packages'
-        ));
+        return view('penjual.iklan.create', compact('product', 'packages'));
     }
 
     /**
-     * Mencatat pengajuan pembelian iklan.
+     * Menyimpan pengajuan iklan.
      */
     public function store(Request $request, Product $product): RedirectResponse
     {
@@ -59,7 +70,6 @@ class AdController extends Controller
         $package = AdPackage::where('is_active', true)
             ->findOrFail($validated['ad_package_id']);
 
-        // Cegah pengajuan iklan ganda yang masih diproses.
         $existingAd = Ad::where('user_id', $request->user()->id)
             ->where('product_id', $product->id)
             ->whereIn('status', [

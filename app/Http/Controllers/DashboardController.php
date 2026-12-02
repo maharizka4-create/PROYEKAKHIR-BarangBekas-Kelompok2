@@ -3,16 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Ad;
 
 class DashboardController extends Controller
 {
-    // ========================================
     // REDIRECT DASHBOARD BERDASARKAN ROLE
-    // ========================================
-
     public function index()
     {
         return redirect()->route(
@@ -20,18 +18,12 @@ class DashboardController extends Controller
         );
     }
 
-    // ========================================
-    // ADMIN 1 - RIKA
-    // ========================================
-
+    // DASHBOARD ADMIN
     public function admin()
     {
         return view('dashboard.admin', [
-
             'totalPembeli' => User::role(['user', 'pembeli'])->count(),
-
             'totalPenjual' => User::role('penjual')->count(),
-
             'totalBarang' => Product::count(),
 
             'menungguVerifikasi' => Product::where(
@@ -65,10 +57,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    // ========================================
-    // ADMIN 2 - MAHA (KEUANGAN)
-    // ========================================
-
+    // DASHBOARD ADMIN KEUANGAN
     public function adminKeuangan()
     {
         $statusBerhasil = [
@@ -108,14 +97,12 @@ class DashboardController extends Controller
         ));
     }
 
-    // ========================================
-    // PENJUAL
-    // ========================================
-
+    // DASHBOARD PENJUAL
     public function penjual()
     {
         $user = auth()->user();
 
+        // STATISTIK PRODUK
         $produk = Product::where('user_id', $user->id);
 
         $totalProduk = (clone $produk)->count();
@@ -148,11 +135,10 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
+        // PESANAN MILIK PENJUAL
         $pesananSaya = fn () => Order::whereHas(
             'items',
-            function ($q) use ($user) {
-                $q->where('penjual_id', $user->id);
-            }
+            fn ($q) => $q->where('penjual_id', $user->id)
         );
 
         $pesananPerStatus = $pesananSaya()
@@ -160,6 +146,7 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
+        // PESANAN COD YANG SIAP DIPROSES
         $codSiapKirim = $pesananSaya()
             ->where('metode_pembayaran', 'cod')
             ->where('status', Order::MENUNGGU_PEMBAYARAN)
@@ -178,6 +165,7 @@ class DashboardController extends Controller
                 ),
         ]);
 
+        // PESANAN YANG PERLU DIKIRIM
         $pesananPerluDikirim = $pesananSaya()
             ->siapDikirim()
             ->with([
@@ -191,6 +179,56 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // PESANAN TERBARU
+        $pesananTerbaru = $pesananSaya()
+            ->with([
+                'pembeli:id,name',
+                'items' => fn ($q) => $q->where(
+                    'penjual_id',
+                    $user->id
+                ),
+            ])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $totalPesanan = $pesananSaya()->count();
+
+        // TOTAL PENDAPATAN PENJUAL
+        $totalPendapatan = OrderItem::where('penjual_id', $user->id)
+            ->whereHas('order', function ($query) {
+                $query->whereIn('status', [
+                    Order::DIBAYAR,
+                    Order::DIKIRIM,
+                    Order::SELESAI,
+                ]);
+            })
+            ->sum('subtotal');
+
+        // STATISTIK IKLAN
+        $iklanSaya = Ad::where('user_id', $user->id);
+
+        $totalIklan = (clone $iklanSaya)->count();
+
+        $iklanAktif = (clone $iklanSaya)
+            ->where('status', Ad::AKTIF)
+            ->where('starts_at', '<=', now())
+            ->where('ends_at', '>=', now())
+            ->count();
+
+        $iklanMenunggu = (clone $iklanSaya)
+            ->whereIn('status', [
+                Ad::MENUNGGU_PEMBAYARAN,
+                Ad::MENUNGGU_VERIFIKASI,
+            ])
+            ->count();
+
+        $iklanTerbaru = (clone $iklanSaya)
+            ->with('product')
+            ->latest()
+            ->take(3)
+            ->get();
+
         return view('dashboard.penjual', compact(
             'totalProduk',
             'produkDisetujui',
@@ -200,26 +238,26 @@ class DashboardController extends Controller
             'produkTerbaru',
             'barangDitolak',
             'pesananPerStatus',
-            'pesananPerluDikirim'
+            'pesananPerluDikirim',
+            'pesananTerbaru',
+            'totalPesanan',
+            'totalPendapatan',
+            'totalIklan',
+            'iklanAktif',
+            'iklanMenunggu',
+            'iklanTerbaru'
         ));
     }
 
-    // ========================================
-    // USER - BERANDA UTAMA SEKENOVA
-    // ========================================
-
+    // BERANDA MARKETPLACE
     public function user()
     {
-        // KATEGORI RESMI SEKENOVA
         $categories = [
             'Kendaraan',
             'Peralatan Olahraga',
             'Pakaian',
             'Elektronik',
         ];
-
-        // PRODUK PROMOSI AKTIF
-        // MAKSIMAL 3 PRODUK UNTUK SELURUH MARKETPLACE
 
         $promotedProducts = Ad::with([
                 'product.penjual',
@@ -235,8 +273,6 @@ class DashboardController extends Controller
             ->latest('starts_at')
             ->take(3)
             ->get();
-
-        // PRODUK TERBARU YANG SUDAH DISETUJUI ADMIN
 
         $latestProducts = Product::with('penjual')
             ->where('status', Product::DISETUJUI)

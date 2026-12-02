@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -28,7 +29,7 @@ use App\Http\Controllers\Penjual\PenjualOrderController;
 use App\Http\Controllers\Penjual\AdController;
 
 // ======================================================
-// CONTROLLER ADMIN 1
+// CONTROLLER ADMIN
 // ======================================================
 
 use App\Http\Controllers\Admin\CategoryController;
@@ -64,8 +65,6 @@ Route::get('/', function () {
         'Elektronik',
     ];
 
-    // Maksimal 3 iklan yang sedang aktif
-    // dan produknya sudah disetujui Admin 1.
     $promotedProducts = Ad::with('product.penjual')
         ->where('status', Ad::AKTIF)
         ->whereNotNull('starts_at')
@@ -79,7 +78,6 @@ Route::get('/', function () {
         ->take(3)
         ->get();
 
-    // Produk terbaru yang tersedia di katalog.
     $latestProducts = Product::with('penjual')
         ->where('status', Product::DISETUJUI)
         ->where('stock', '>', 0)
@@ -92,6 +90,7 @@ Route::get('/', function () {
         'promotedProducts',
         'latestProducts'
     ));
+
 })->name('home');
 
 // ======================================================
@@ -112,18 +111,12 @@ Route::get('/katalog/{product}', [
 
 Route::middleware(['auth'])->group(function () {
 
-    // ==================================================
     // DASHBOARD PENGALIH ROLE
-    // ==================================================
-
     Route::get('/dashboard', [
         DashboardController::class, 'index'
     ])->name('dashboard');
 
-    // ==================================================
     // PROFIL
-    // ==================================================
-
     Route::get('/profile', [
         ProfileController::class, 'edit'
     ])->name('profile.edit');
@@ -137,7 +130,7 @@ Route::middleware(['auth'])->group(function () {
     ])->name('profile.destroy');
 
     // ==================================================
-    // ADMIN 1 - RIKA (PENGELOLA WEBSITE)
+    // ADMIN 1 - RIKA
     // ==================================================
 
     Route::middleware(['role:admin'])
@@ -145,7 +138,6 @@ Route::middleware(['auth'])->group(function () {
         ->name('admin.')
         ->group(function () {
 
-            // DASHBOARD ADMIN 1
             Route::get('/dashboard', [
                 DashboardController::class, 'admin'
             ])->name('dashboard');
@@ -199,7 +191,7 @@ Route::middleware(['auth'])->group(function () {
         });
 
     // ==================================================
-    // ADMIN 2 - MAHA (KEUANGAN DAN PEMBAYARAN)
+    // ADMIN 2 - MAHA (KEUANGAN)
     // ==================================================
 
     Route::middleware(['role:admin_keuangan'])
@@ -207,7 +199,6 @@ Route::middleware(['auth'])->group(function () {
         ->name('admin-keuangan.')
         ->group(function () {
 
-            // DASHBOARD ADMIN KEUANGAN
             Route::get('/dashboard', [
                 DashboardController::class, 'adminKeuangan'
             ])->name('dashboard');
@@ -240,14 +231,14 @@ Route::middleware(['auth'])->group(function () {
                 VerifikasiIklanController::class, 'confirm'
             ])->name('verifikasi-iklan.confirm');
 
-            // LAPORAN PENDAPATAN IKLAN
+            // LAPORAN IKLAN
             Route::get('/laporan-iklan', [
                 LaporanIklanController::class, 'index'
             ])->name('laporan-iklan.index');
         });
 
     // ==================================================
-    // PENJUAL - ROUTE LAMA
+    // PENJUAL
     // ==================================================
 
     Route::middleware(['role:penjual'])
@@ -266,11 +257,17 @@ Route::middleware(['auth'])->group(function () {
                 ProductController::class
             );
 
-            // PROMOSI IKLAN PRODUK
+            // PROMOSI SAYA
+            Route::get('/iklan', [
+                AdController::class, 'index'
+            ])->name('iklan.index');
+
+            // PILIH PAKET PROMOSI
             Route::get('/products/{product}/promosikan', [
                 AdController::class, 'create'
             ])->name('products.promosikan');
 
+            // SIMPAN PENGAJUAN PROMOSI
             Route::post('/products/{product}/promosikan', [
                 AdController::class, 'store'
             ])->name('products.promosikan.store');
@@ -280,13 +277,14 @@ Route::middleware(['auth'])->group(function () {
                 PenjualOrderController::class, 'index'
             ])->name('orders.index');
 
+            // KONFIRMASI PENGIRIMAN
             Route::patch('/orders/{order}/kirim', [
                 PenjualOrderController::class, 'kirim'
             ])->name('orders.kirim');
         });
 
     // ==================================================
-    // USER - PEMBELI, PENJUAL, DAN PEMASANG IKLAN
+    // USER / PEMBELI
     // ==================================================
 
     Route::middleware(['role:user'])
@@ -298,10 +296,6 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/dashboard', [
                 DashboardController::class, 'user'
             ])->name('dashboard');
-
-            // ==========================================
-            // PEMBELIAN BARANG
-            // ==========================================
 
             // CHECKOUT
             Route::get('/checkout/{product}', [
@@ -327,35 +321,27 @@ Route::middleware(['auth'])->group(function () {
                 OrderController::class, 'konfirmasiDiterima'
             ])->name('orders.diterima');
 
-            // ==========================================
-            // FITUR JUAL BARANG USER
-            // ==========================================
+            // KELOLA BARANG USER
+            Route::resource(
+                'products',
+                ProductController::class
+            );
 
-            // Kelola barang yang dijual
-            Route::resource('products', ProductController::class);
-
-            // Pesanan yang diterima sebagai penjual
+            // PESANAN SEBAGAI PENJUAL
             Route::get('/penjualan/pesanan', [
                 PenjualOrderController::class, 'index'
             ])->name('sales.orders.index');
 
-            // Konfirmasi pengiriman barang
             Route::patch('/penjualan/pesanan/{order}/kirim', [
                 PenjualOrderController::class, 'kirim'
             ])->name('sales.orders.kirim');
-            
-            // ==========================================
-            // FITUR IKLAN USER
-            // ==========================================
 
-            // HALAMAN IKLAN SAYA
-            // Menampilkan riwayat dan status pengajuan.
+            // IKLAN SAYA
             Route::get('/iklan-saya', [
                 DaftarIklanController::class, 'index'
             ])->name('iklan.index');
 
-            // HALAMAN DAFTAR IKLAN
-            // User memilih paket dan barang miliknya.
+            // DAFTAR IKLAN
             Route::get('/daftar-iklan', [
                 DaftarIklanController::class, 'create'
             ])->name('iklan.create');
@@ -365,13 +351,11 @@ Route::middleware(['auth'])->group(function () {
                 DaftarIklanController::class, 'store'
             ])->name('iklan.store');
 
-            // SIMULASI PEMBAYARAN IKLAN USER
+            // LAPOR TRANSFER IKLAN
             Route::post('/iklan-saya/{ad}/lapor-transfer', [
                 DaftarIklanController::class, 'reportTransfer'
             ])->name('iklan.report-transfer');
-        
-            });
-
+        });
 });
 
 // ======================================================
