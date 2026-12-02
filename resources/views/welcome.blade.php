@@ -85,77 +85,93 @@
     @endphp
 
 
-    {{-- ==========================================
-         NAVBAR
-    =========================================== --}}
+ 
+        {{-- ==========================================
+            NAVBAR SEKENOVA
+        =========================================== --}}
 
-    <header class="sticky top-0 z-50 bg-white border-b border-blue-200 shadow-sm">
+        <header class="sticky top-0 z-50 bg-white border-b border-blue-200 shadow-sm">
 
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
-            <a href="{{ url('/') }}" class="flex items-center gap-3">
+                {{-- LOGO --}}
+                <a href="{{ url('/') }}" class="flex items-center gap-3">
 
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-xl" style="background-color:#123BA5;color:#ffffff;">
-                    S
-                </div>
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-xl"
+                        style="background-color:#123BA5;color:#ffffff;">
+                        S
+                    </div>
 
-                <div>
-                    <h1 class="text-xl font-extrabold tracking-widest text-blue-900">
-                        SEKENOVA
-                    </h1>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-widest text-blue-900">
+                            SEKENOVA
+                        </h1>
 
-                    <p class="text-xs text-blue-600">
-                        Every item deserves a second story
-                    </p>
-                </div>
+                        <p class="text-xs text-blue-600">
+                            Every item deserves a second story
+                        </p>
+                    </div>
 
-            </a>
-
-            <nav class="hidden md:flex items-center gap-8">
-
-                <a href="{{ url('/') }}"
-                   class="font-semibold text-blue-900 hover:text-blue-600">
-                    Beranda
                 </a>
 
-                <a href="{{ route('catalog.index') }}"
-                   class="font-semibold text-blue-700 hover:text-blue-900">
-                    Katalog
-                </a>
+                {{-- NAVIGASI --}}
+                <nav class="hidden md:flex items-center gap-8">
 
-            </nav>
-
-            <div class="flex items-center gap-3">
-
-                @auth
-
-                    <a href="{{ route('dashboard') }}"
-                       class="px-5 py-2.5 rounded-xl text-white font-semibold transition" style="background-color:#123BA5;">
-                        Dashboard
+                    <a href="{{ url('/') }}"
+                    class="font-semibold text-blue-900 hover:text-blue-600">
+                        Beranda
                     </a>
 
-                @else
-
-                    <a href="{{ route('login') }}"
-                       class="hidden sm:inline-block px-5 py-2.5 rounded-xl text-blue-900 font-semibold hover:bg-blue-100 transition">
-                        Masuk
+                    <a href="{{ route('catalog.index') }}"
+                    class="font-semibold text-blue-700 hover:text-blue-900">
+                        Katalog
                     </a>
 
-                    <a href="{{ route('register') }}"
-                       class="px-5 py-2.5 rounded-xl text-white font-semibold transition" style="background-color:#123BA5;">
-                        Daftar
-                    </a>
+                </nav>
 
-                @endauth
+                {{-- TOMBOL AUTENTIKASI --}}
+                <div class="flex items-center gap-3">
+
+                    @auth
+
+                        {{-- JIKA SUDAH LOGIN --}}
+                        <a href="{{ route('dashboard') }}"
+                        class="px-5 py-2.5 rounded-xl text-white font-semibold transition hover:opacity-90"
+                        style="background-color:#123BA5;">
+                            Dashboard
+                        </a>
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+
+                            <button type="submit"
+                                    class="px-5 py-2.5 rounded-xl font-semibold text-red-600 border border-red-200 hover:bg-red-50 transition">
+                                Logout
+                            </button>
+                        </form>
+
+                    @else
+
+                        {{-- JIKA BELUM LOGIN --}}
+                        <a href="{{ route('login') }}"
+                        class="px-5 py-2.5 rounded-xl text-blue-900 font-semibold hover:bg-blue-100 transition">
+                            Masuk
+                        </a>
+
+                        <a href="{{ route('register') }}"
+                        class="px-5 py-2.5 rounded-xl text-white font-semibold transition hover:opacity-90"
+                        style="background-color:#123BA5;">
+                            Daftar
+                        </a>
+
+                    @endauth
+
+                </div>
 
             </div>
 
-        </div>
+</header>
 
-    </header>
-
-
-    <main>
 
         {{-- ==========================================
              HERO SECTION

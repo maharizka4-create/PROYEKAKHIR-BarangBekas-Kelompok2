@@ -1,154 +1,172 @@
-<nav x-data="{ open: false }" class="bg-white border-b-2 border-coklat-200">
-    <!-- Primary Navigation Menu -->
+<nav x-data="{ open: false }" class="bg-white border-b border-blue-100 shadow-sm relative z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" class="text-xl font-bold tracking-widest text-coklat-900">
-                        SEKENOVA
+        <div class="flex justify-between items-center h-20">
+
+            {{-- LOGO --}}
+            <div class="flex items-center">
+                <a href="{{ route('home') }}" class="flex items-center gap-3 no-underline">
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-extrabold text-xl"
+                         style="background:#173FAE;">
+                        S
+                    </div>
+
+                    <div>
+                        <div class="text-xl font-extrabold tracking-widest text-black">
+                            SEKENOVA
+                        </div>
+                        <div class="text-xs text-blue-600">
+                            Every item deserves a second story
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {{-- NAVIGASI DESKTOP --}}
+            <div class="hidden sm:flex items-center gap-8">
+
+                <a href="{{ route('home') }}"
+                   class="text-sm font-semibold transition hover:text-blue-700
+                   {{ request()->routeIs('home') ? 'text-blue-700' : 'text-gray-800' }}">
+                    Beranda
+                </a>
+
+                <a href="{{ route('catalog.index') }}"
+                   class="text-sm font-semibold transition hover:text-blue-700
+                   {{ request()->routeIs('catalog.*') ? 'text-blue-700' : 'text-gray-800' }}">
+                    Katalog
+                </a>
+
+            </div>
+
+            {{-- TOMBOL BERDASARKAN STATUS LOGIN --}}
+            <div class="hidden sm:flex items-center gap-3">
+
+                @guest
+
+                    {{-- BELUM LOGIN --}}
+                    <a href="{{ route('login') }}"
+                       class="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-800 hover:text-blue-700 transition">
+                        Masuk
                     </a>
-                </div>
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') || request()->routeIs('*.dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
+                    <a href="{{ route('register') }}"
+                       class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition hover:bg-blue-800"
+                       style="background:#173FAE;">
+                        Daftar
+                    </a>
 
-                    @role('admin')
-                        <x-nav-link :href="url('/admin/categories')" :active="request()->is('admin/categories*')">
-                            Kategori
-                        </x-nav-link>
-                        <x-nav-link :href="url('/admin/users')" :active="request()->is('admin/users*')">
-                            Kelola User
-                        </x-nav-link>
-                        <x-nav-link :href="url('/admin/products')" :active="request()->is('admin/products*')">
-                            Barang
-                        </x-nav-link>
-                        <x-nav-link :href="url('/admin/verifikasi')" :active="request()->is('admin/verifikasi*')">
-                            Verifikasi
-                        </x-nav-link>
-                        <x-nav-link :href="url('/admin/laporan')" :active="request()->is('admin/laporan*')">
-                            Laporan
-                        </x-nav-link>
-                    @endrole
+                @else
 
-                    @role('penjual')
-                        <x-nav-link :href="route('penjual.products.index')" :active="request()->routeIs('penjual.products.*')">
-                            Barang Saya
-                        </x-nav-link>
-                        <x-nav-link :href="route('penjual.orders.index')" :active="request()->routeIs('penjual.orders.*')">
-                            Pesanan Masuk
-                        </x-nav-link>
-                    @endrole
-                </div>
-            </div>
+                    {{-- SUDAH LOGIN --}}
+                    <a href="{{ route('dashboard') }}"
+                       class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition hover:bg-blue-800"
+                       style="background:#173FAE;">
+                        Dashboard
+                    </a>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-coklat-700 bg-white hover:text-coklat-900 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                        <button type="submit"
+                                class="px-5 py-2.5 rounded-xl text-sm font-semibold border border-red-200 text-red-600 hover:bg-red-50 transition">
+                            Logout
                         </button>
-                    </x-slot>
+                    </form>
 
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
+                @endguest
 
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
             </div>
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-coklat-500 hover:text-coklat-700 hover:bg-coklat-100 focus:outline-none focus:bg-coklat-100 focus:text-coklat-700 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            {{-- TOMBOL MENU MOBILE --}}
+            <div class="sm:hidden flex items-center">
+                <button @click="open = !open"
+                        class="p-2 rounded-lg text-gray-700 hover:bg-blue-50">
+
+                    <svg x-show="!open" xmlns="http://www.w3.org/2000/svg"
+                         class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
+
+                    <svg x-show="open" xmlns="http://www.w3.org/2000/svg"
+                         class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+
                 </button>
             </div>
+
         </div>
     </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') || request()->routeIs('*.dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
+    {{-- NAVIGASI MOBILE --}}
+    <div x-show="open"
+         x-transition
+         x-cloak
+         class="sm:hidden bg-white border-t border-blue-100">
 
-            @role('admin')
-                <x-responsive-nav-link :href="url('/admin/categories')" :active="request()->is('admin/categories*')">
-                    Kategori
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="url('/admin/users')" :active="request()->is('admin/users*')">
-                    Kelola User
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="url('/admin/products')" :active="request()->is('admin/products*')">
-                    Barang
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="url('/admin/verifikasi')" :active="request()->is('admin/verifikasi*')">
-                    Verifikasi
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="url('/admin/laporan')" :active="request()->is('admin/laporan*')">
-                    Laporan
-                </x-responsive-nav-link>
-            @endrole
+        <div class="px-5 py-4 space-y-3">
 
-            @role('penjual')
-                <x-responsive-nav-link :href="route('penjual.products.index')" :active="request()->routeIs('penjual.products.*')">
-                    Barang Saya
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('penjual.orders.index')" :active="request()->routeIs('penjual.orders.*')">
-                    Pesanan Masuk
-                </x-responsive-nav-link>
-            @endrole
-        </div>
+            <a href="{{ route('home') }}"
+               class="block py-2 text-sm font-semibold text-gray-800 hover:text-blue-700">
+                Beranda
+            </a>
 
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-coklat-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-coklat-900">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-coklat-600">{{ Auth::user()->email }}</div>
-            </div>
+            <a href="{{ route('catalog.index') }}"
+               class="block py-2 text-sm font-semibold text-gray-800 hover:text-blue-700">
+                Katalog
+            </a>
 
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
+            @guest
 
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
+                <div class="pt-3 border-t border-gray-100 flex flex-col gap-3">
 
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
+                    <a href="{{ route('login') }}"
+                       class="block text-center py-2.5 rounded-xl border border-blue-200 text-blue-700 font-semibold text-sm">
+                        Masuk
+                    </a>
+
+                    <a href="{{ route('register') }}"
+                       class="block text-center py-2.5 rounded-xl text-white font-semibold text-sm"
+                       style="background:#173FAE;">
+                        Daftar
+                    </a>
+
+                </div>
+
+            @else
+
+                <div class="pt-3 border-t border-gray-100 space-y-3">
+
+                    <div class="text-sm text-gray-500">
+                        Masuk sebagai
+                        <div class="font-bold text-gray-900 mt-1">
+                            {{ Auth::user()->name }}
+                        </div>
+                    </div>
+
+                    <a href="{{ route('dashboard') }}"
+                       class="block text-center py-2.5 rounded-xl text-white font-semibold text-sm"
+                       style="background:#173FAE;">
+                        Dashboard
+                    </a>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+
+                        <button type="submit"
+                                class="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-semibold text-sm hover:bg-red-50">
+                            Logout
+                        </button>
+                    </form>
+
+                </div>
+
+            @endguest
+
         </div>
     </div>
 </nav>
