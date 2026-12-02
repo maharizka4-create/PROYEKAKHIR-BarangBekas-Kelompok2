@@ -84,7 +84,7 @@
         .logo-text small {
             display: block;
             font-size: 10px;
-            color: #98745b;
+            color: #64748b;
         }
 
         nav {
@@ -540,6 +540,88 @@
                 font-size: 17px;
             }
         }
+
+
+        /* =============================================
+           TEMA BIRU SEKENOVA - SELARAS DENGAN BERANDA
+           ============================================= */
+        body {
+            background: #eff6ff;
+            color: #172554;
+        }
+
+        header {
+            background: #ffffff;
+            border-bottom-color: #dbeafe;
+        }
+
+        .logo { color: #1e3a8a; }
+        .logo-icon { background: #1e40af; }
+        .logo-text small { color: #64748b; }
+        nav a:hover { color: #2563eb; }
+        .nav-button { background: #1e40af; }
+        .nav-button:hover { background: #1d4ed8; }
+
+        .hero-box {
+            background: linear-gradient(120deg, #102b65, #1e40af, #3478f6);
+        }
+
+        .hero p { color: #eff6ff; }
+        .hero-highlight { color: #bfdbfe; }
+
+        .filter-box {
+            border-color: #dbeafe;
+            box-shadow: 0 5px 20px rgba(30, 64, 175, 0.05);
+        }
+
+        .filter-box h2,
+        .section-title h2 { color: #172554; }
+
+        .filter-box > p,
+        .section-title p { color: #64748b; }
+
+        input, select {
+            border-color: #dbeafe;
+            color: #1e293b;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .btn { background: #1e40af; }
+        .btn:hover { background: #1d4ed8; }
+        .reset { color: #2563eb; }
+
+        .product-card { border-color: #cfe0ff; }
+        .product-card:hover {
+            box-shadow: 0 8px 18px rgba(18, 59, 165, 0.10);
+            border-color: #8eb5ff;
+        }
+
+        .category { color: #2563eb; }
+        .product-info h3 { color: #172554; }
+        .condition, .stock { color: #64748b; }
+        .price { color: #1e40af; }
+        .detail-label { color: #2563eb; }
+
+        .empty {
+            border-color: #bfdbfe;
+            color: #64748b;
+        }
+        .empty h3 { color: #172554; }
+
+        footer {
+            background: #102b65;
+            color: #dbeafe;
+        }
+        .footer-links a:hover { color: #bfdbfe; }
+        .copyright { color: #bfdbfe; }
+
+        .pagination a,
+        .pagination span { color: #1e40af; }
+
     </style>
 </head>
 
@@ -624,15 +706,12 @@
             <select name="category">
                 <option value="">Semua Kategori</option>
 
-                @foreach (
-                    ['Elektronik', 'Fashion', 'Buku', 'Furnitur', 'Hobi', 'Lainnya']
-                    as $category
-                )
+                @foreach ($categories as $category)
                     <option
-                        value="{{ $category }}"
-                        @selected(($filters['category'] ?? '') === $category)
+                        value="{{ $category->name }}"
+                        @selected(($filters['category'] ?? '') === $category->name)
                     >
-                        {{ $category }}
+                        {{ $category->name }}
                     </option>
                 @endforeach
             </select>
