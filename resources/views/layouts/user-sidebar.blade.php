@@ -10,6 +10,7 @@
         ['Barang Saya', 'user.products.index', 'user.products.*', 'boxes', true],
         ['Pesanan Masuk', 'user.sales.orders.index', 'user.sales.*', 'clipboard-list', true],
         ['Iklan Saya', 'user.iklan.index', 'user.iklan.*', 'megaphone', true],
+        ['Chat', 'user.chat.index', 'user.chat.*', 'message-circle', true],
     ];
 @endphp
 
@@ -197,6 +198,19 @@
                                     <path d="M21 10v4"/>
                                 </svg>
                                 @break
+
+                                @case('message-circle')
+                                    <svg width="21" height="21" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor"
+                                        stroke-width="1.8" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5
+                                                8.4 8.4 0 0 1-4-.95L3 21l1.95-5.5
+                                                A8.4 8.4 0 0 1 4 11.5
+                                                8.5 8.5 0 0 1 12.5 3
+                                                8.5 8.5 0 0 1 21 11.5Z"/>
+                                    </svg>
+                                 @break
 
                         @endswitch
 

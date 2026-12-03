@@ -89,7 +89,7 @@
             'ikon' => 'shopping-cart',
             'warna' => 'bg-emerald-100 text-emerald-700',
             'kartu' => 'bg-emerald-50',
-            'link' => route('penjual.orders.index'),
+            'link' => route('user.sales.orders.index'),
             'aksi' => 'Lihat Detail',
         ],
         [
@@ -185,7 +185,7 @@
                 </a>
             @endif
 
-            <a href="{{ route('penjual.orders.index') }}"
+            <a href="{{ route('user.sales.orders.index') }}"
                class="flex items-center gap-4 rounded-xl px-4 py-3.5 text-sm text-blue-100 transition hover:bg-white/10 hover:text-white">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -199,7 +199,7 @@
                 @endif
             </a>
 
-            <a href="{{ route('penjual.orders.index') }}"
+            <a href="{{ route('user.sales.orders.index') }}"
                class="flex items-center gap-4 rounded-xl px-4 py-3.5 text-sm text-blue-100 transition hover:bg-white/10 hover:text-white">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -445,7 +445,7 @@
                             <div class="rounded-xl bg-blue-50 p-2.5 text-blue-800">🧾</div>
                             <h2 class="font-extrabold text-slate-900">Pesanan Terbaru</h2>
                         </div>
-                        <a href="{{ route('penjual.orders.index') }}" class="text-sm font-bold text-blue-700 hover:text-blue-900">
+                        <a href="{{ route('user.sales.orders.index') }}" class="text-sm font-bold text-blue-700 hover:text-blue-900">
                             Lihat Semua →
                         </a>
                     </div>
@@ -562,7 +562,7 @@
                             <div class="rounded-xl bg-blue-50 p-2.5 text-blue-700">🚚</div>
                             <h2 class="font-extrabold text-slate-900">Pengiriman</h2>
                         </div>
-                        <a href="{{ route('penjual.orders.index') }}" class="text-sm font-bold text-blue-700">Lihat Semua →</a>
+                        <a href="{{ route('user.sales.orders.index') }}" class="text-sm font-bold text-blue-700">Lihat Semua →</a>
                     </div>
 
                     <div class="flex items-center justify-between px-1">

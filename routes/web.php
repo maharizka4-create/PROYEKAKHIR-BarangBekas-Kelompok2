@@ -1,6 +1,13 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
+
+// ======================================================
+// CONTROLLER CHAT
+// ======================================================
+
+use App\Http\Controllers\ChatController;
 
 // ======================================================
 // CONTROLLER ADMIN KEUANGAN
@@ -20,6 +27,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PromosiController;
+
 // ======================================================
 // CONTROLLER PENJUAL
 // ======================================================
@@ -298,17 +306,17 @@ Route::middleware(['auth'])->group(function () {
     // USER / PEMBELI
     // ==================================================
 
-        Route::middleware(['role:user|penjual'])
+    Route::middleware(['role:user|penjual'])
         ->prefix('user')
         ->name('user.')
         ->group(function () {
 
-        // DASBOR JUAL
-        Route::get('/jual', [
-        DashboardController::class, 'penjual'
-        ])->name('jual');    
-        
-        // DASHBOARD USER
+            // DASHBOARD JUAL
+            Route::get('/jual', [
+                DashboardController::class, 'penjual'
+            ])->name('jual');
+
+            // DASHBOARD USER
             Route::get('/dashboard', [
                 DashboardController::class, 'user'
             ])->name('dashboard');
@@ -371,6 +379,30 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/iklan-saya/{ad}/lapor-transfer', [
                 DaftarIklanController::class, 'reportTransfer'
             ])->name('iklan.report-transfer');
+
+            // ==================================================
+            // FITUR CHAT
+            // ==================================================
+
+            // DAFTAR PERCAKAPAN
+            Route::get('/chat', [
+                ChatController::class, 'index'
+            ])->name('chat.index');
+
+            // MULAI CHAT DARI DETAIL PRODUK
+            Route::get('/chat/produk/{product}', [
+                ChatController::class, 'start'
+            ])->name('chat.start');
+
+            // BUKA PERCAKAPAN
+            Route::get('/chat/{conversation}', [
+                ChatController::class, 'show'
+            ])->name('chat.show');
+
+            // KIRIM PESAN
+            Route::post('/chat/{conversation}', [
+                ChatController::class, 'send'
+            ])->name('chat.send');
         });
 });
 
