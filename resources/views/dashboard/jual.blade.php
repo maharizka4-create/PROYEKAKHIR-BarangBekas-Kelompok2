@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <h2 class="text-2xl font-extrabold text-white">Dashboard Penjual</h2>
+            <h2 class="text-2xl font-extrabold text-white">Dashboard Jual</h2>
             <p class="mt-1 text-sm text-blue-100">
                 Kelola barang, pesanan, dan promosi SEKENOVA.
             </p>
