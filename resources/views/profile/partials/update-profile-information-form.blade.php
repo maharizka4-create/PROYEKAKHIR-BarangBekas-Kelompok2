@@ -58,6 +58,77 @@
             <textarea id="address" name="address" rows="3" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('address', $user->address) }}</textarea>
             <x-input-error class="mt-2" :messages="$errors->get('address')" />
         </div>
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Lokasi di Peta</label>
+
+            <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $user->latitude) }}">
+            <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', $user->longitude) }}">
+
+            <div id="map-picker" class="w-full rounded-xl border border-blue-200" style="height:320px; z-index:0;"></div>
+
+            <div class="mt-3 flex items-center gap-3">
+                <button type="button" id="btn-lokasi"
+                        class="px-4 py-2 rounded-lg border border-blue-700 text-blue-700 text-sm font-semibold hover:bg-blue-50">
+                    Gunakan lokasi saya
+                </button>
+                <p class="text-xs text-gray-500">Klik peta atau geser pin. Ke user lain hanya tampil perkiraan lokasi.</p>
+            </div>
+        </div>
+
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const latInput = document.getElementById('latitude');
+            const lngInput = document.getElementById('longitude');
+
+            const hasPoint = latInput.value && lngInput.value;
+            const start = hasPoint
+                ? [parseFloat(latInput.value), parseFloat(lngInput.value)]
+                : [-7.2575, 112.7521]; // Surabaya
+
+            const map = L.map('map-picker').setView(start, hasPoint ? 15 : 12);
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            let marker = null;
+
+            function setPoint(lat, lng) {
+                latInput.value = lat.toFixed(7);
+                lngInput.value = lng.toFixed(7);
+
+                if (marker) {
+                    marker.setLatLng([lat, lng]);
+                } else {
+                    marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+                    marker.on('dragend', function () {
+                        const p = marker.getLatLng();
+                        setPoint(p.lat, p.lng);
+                    });
+                }
+            }
+
+            if (hasPoint) setPoint(start[0], start[1]);
+
+            map.on('click', e => setPoint(e.latlng.lat, e.latlng.lng));
+
+            document.getElementById('btn-lokasi').addEventListener('click', function () {
+                if (!navigator.geolocation) {
+                    alert('Browser kamu tidak mendukung geolokasi.');
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    setPoint(pos.coords.latitude, pos.coords.longitude);
+                    map.setView([pos.coords.latitude, pos.coords.longitude], 16);
+                }, function () {
+                    alert('Tidak bisa mengambil lokasi. Izinkan akses lokasi di browser.');
+                });
+            });
+        });
+        </script>
 
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>

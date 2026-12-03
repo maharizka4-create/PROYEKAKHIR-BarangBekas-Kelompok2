@@ -131,11 +131,11 @@
             text-decoration: none;
             cursor: pointer;
             box-sizing: border-box;
-            text-align: left;
         }
 
         .adm-link:hover {
             background: rgba(255,255,255,.10);
+            text-align: left;
             color: #fff;
         }
 
@@ -232,15 +232,23 @@
         }
 
         .adm-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #1d4ed8;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #1d4ed8;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        overflow: hidden;
+        flex-shrink: 0;
+        }
+
+        .adm-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .adm-user .nm {
@@ -421,8 +429,24 @@
                 </a>
 
                 <div class="adm-user">
-                    <div class="adm-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                    @php
+                        $navUser = auth()->user();
+                        $navFoto = null;
 
+                        if ($navUser->profile_photo) {
+                            $navFoto = filter_var($navUser->profile_photo, FILTER_VALIDATE_URL)
+                                ? $navUser->profile_photo
+                                : \Illuminate\Support\Facades\Storage::disk('supabase')->url($navUser->profile_photo);
+                        }
+                    @endphp
+
+                    <div class="adm-avatar">
+                        @if ($navFoto)
+                            <img src="{{ $navFoto }}" alt="Foto profil" class="adm-avatar-img">
+                        @else
+                            {{ strtoupper(substr($navUser->name, 0, 1)) }}
+                        @endif
+                    </div>
                     <div>
                         <div class="nm">{{ auth()->user()->name }}</div>
                         <div class="rl">Admin</div>

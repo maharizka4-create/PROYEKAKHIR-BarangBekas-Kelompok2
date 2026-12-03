@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -34,6 +35,8 @@ class User extends Authenticatable
         'address',
         'profile_photo',
         'is_active',
+        'latitude',
+        'longitude',
     ];
 
     protected $hidden = [
@@ -94,5 +97,36 @@ class User extends Authenticatable
 
             default => 'user.dashboard',
         };
+    }
+
+    // koordinator Map 
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        if (! $this->profile_photo) {
+            return null;
+        }
+
+        if (filter_var($this->profile_photo, FILTER_VALIDATE_URL)) {
+            return $this->profile_photo;
+        }
+
+        try {
+            return Storage::disk('supabase')->url($this->profile_photo);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    // Koordinat perkiraan (dibulatkan ±1 km) untuk ditampilkan ke user lain
+    public function getApproxLocationAttribute(): ?array
+    {
+        if ($this->latitude === null || $this->longitude === null) {
+            return null;
+        }
+
+        return [
+            'lat' => round((float) $this->latitude, 2),
+            'lng' => round((float) $this->longitude, 2),
+        ];
     }
 }

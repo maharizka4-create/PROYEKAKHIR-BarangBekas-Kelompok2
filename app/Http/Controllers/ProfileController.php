@@ -7,13 +7,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
     public function edit(Request $request): View
     {
         return view('profile.edit', [
@@ -21,9 +19,6 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * Update the user's profile information.
-     */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $request->user()->fill($request->validated());
@@ -34,12 +29,64 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.edit')
+            ->with('status', 'profile-updated');
     }
 
-    /**
-     * Delete the user's account.
-     */
+    // UPLOAD FOTO PROFIL
+    public function updatePhoto(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'photo' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ], [
+            'photo.required' => 'Silakan pilih foto profil terlebih dahulu.',
+            'photo.image' => 'File harus berupa gambar.',
+            'photo.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        $user = $request->user();
+        $fotoLama = $user->profile_photo;
+
+        // Simpan foto baru ke Supabase Storage.
+        $pathFotoBaru = Storage::disk('supabase')->putFile(
+            'profile-photos/' . $user->id,
+            $request->file('photo')
+        );
+
+        if (!$pathFotoBaru) {
+            return back()->withErrors([
+                'photo' => 'Foto profil gagal diunggah. Silakan coba kembali.',
+            ]);
+        }
+
+        // Simpan lokasi foto ke kolom profile_photo.
+        $user->profile_photo = $pathFotoBaru;
+        $user->save();
+
+        // Hapus foto lama hanya jika berasal dari folder foto profil
+        // milik pengguna yang sedang login.
+        if (
+            $fotoLama &&
+            !filter_var($fotoLama, FILTER_VALIDATE_URL) &&
+            str_starts_with(
+                $fotoLama,
+                'profile-photos/' . $user->id . '/'
+            )
+        ) {
+            Storage::disk('supabase')->delete($fotoLama);
+        }
+
+        return redirect()
+            ->route('profile.edit')
+            ->with('status', 'profile-photo-updated');
+    }
+
     public function destroy(Request $request): RedirectResponse
     {
         if ($request->user()->hasRole('admin')) {

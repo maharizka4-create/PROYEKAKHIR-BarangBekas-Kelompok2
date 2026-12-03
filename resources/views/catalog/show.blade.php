@@ -129,7 +129,7 @@
             padding: 35px;
             border: 1px solid #eadfd3;
             border-radius: 20px;
-            margin-bottom: 70px;
+            margin-bottom: 24px;
         }
 
         .product-image {
@@ -263,6 +263,72 @@
             font-weight: 600;
         }
 
+        /* KARTU INFORMASI PENJUAL */
+        .seller-card {
+            background: white;
+            padding: 28px 35px;
+            border: 1px solid #eadfd3;
+            border-radius: 20px;
+            margin-bottom: 70px;
+        }
+
+        .seller-card h3 {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        .seller-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .seller-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #eee3d7;
+            color: #503321;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .seller-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .seller-name {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .seller-meta {
+            font-size: 12px;
+            color: #927c6b;
+            margin-top: 2px;
+        }
+
+        #map-penjual {
+            margin-top: 20px;
+            height: 240px;
+            width: 100%;
+            border-radius: 14px;
+            z-index: 0;
+        }
+
+        .seller-note {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #927c6b;
+        }
+
         footer {
             background: #301b11;
             color: #e9d7c3;
@@ -276,6 +342,10 @@
                 grid-template-columns: 1fr;
                 padding: 20px;
                 gap: 20px;
+            }
+
+            .seller-card {
+                padding: 20px;
             }
 
             .product-image,
@@ -306,6 +376,11 @@
 </head>
 
 <body>
+
+@php
+    $penjual = $product->penjual;
+    $lokasi  = $penjual?->approx_location;
+@endphp
 
 <header>
     <div class="container navbar">
@@ -476,11 +551,69 @@
 
     </section>
 
+    {{-- INFORMASI PENJUAL --}}
+    <section class="seller-card">
+        <h3>Informasi penjual</h3>
+
+        @if ($penjual)
+            <div class="seller-profile">
+                <div class="seller-avatar">
+                    @if ($penjual->profile_photo_url)
+                        <img src="{{ $penjual->profile_photo_url }}" alt="{{ $penjual->name }}">
+                    @else
+                        {{ strtoupper(substr($penjual->name, 0, 1)) }}
+                    @endif
+                </div>
+
+                <div>
+                    <div class="seller-name">{{ $penjual->name }}</div>
+                    <div class="seller-meta">
+                        Bergabung sejak {{ $penjual->created_at?->translatedFormat('F Y') ?? '-' }}
+                    </div>
+                </div>
+            </div>
+
+            @if ($lokasi)
+                <div id="map-penjual"></div>
+                <p class="seller-note">Perkiraan lokasi penjual</p>
+            @else
+                <p class="seller-note" style="margin-top:16px;">Penjual belum mengisi lokasi.</p>
+            @endif
+        @else
+            <p class="seller-note">Data penjual tidak ditemukan.</p>
+        @endif
+    </section>
+
 </main>
 
 <footer>
     © {{ date('Y') }} SEKENOVA. Every item deserves a second story.
 </footer>
+
+@if (!empty($lokasi))
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const pos = [{{ $lokasi['lat'] }}, {{ $lokasi['lng'] }}];
+
+        const map = L.map('map-penjual', {
+            zoomControl: false,
+            dragging: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            touchZoom: false
+        }).setView(pos, 13);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        L.circle(pos, { radius: 800, color: '#503321', fillColor: '#eab308', fillOpacity: 0.25 }).addTo(map);
+    });
+    </script>
+@endif
 
 </body>
 </html>

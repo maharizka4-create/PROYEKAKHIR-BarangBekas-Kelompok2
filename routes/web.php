@@ -136,6 +136,9 @@ Route::middleware(['auth'])->group(function () {
         ProfileController::class, 'destroy'
     ])->name('profile.destroy');
 
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
+    ->name('profile.photo.update');
+    
     // ==================================================
     // ADMIN 1 - RIKA
     // ==================================================
@@ -195,6 +198,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/laporan', [
                 LaporanController::class, 'index'
             ])->name('laporan.index');
+            
         });
 
     // ==================================================
