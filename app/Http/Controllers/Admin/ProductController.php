@@ -12,7 +12,7 @@ class ProductController extends Controller
     // Daftar semua produk
     public function index(Request $request)
     {
-        $products = Product::with('penjual')
+        $products = Product::with(['penjual', 'category'])
             ->when($request->filled('q'), function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->q . '%');
             })
@@ -20,7 +20,7 @@ class ProductController extends Controller
                 $query->where('status', $request->status);
             })
             ->when($request->filled('kategori'), function ($query) use ($request) {
-                $query->where('category', $request->kategori);
+                $query->where('category_id', $request->kategori);
             })
             ->latest()
             ->paginate(10)
@@ -37,7 +37,7 @@ class ProductController extends Controller
     // Detail satu produk
     public function show(Product $product)
     {
-        $product->load('penjual');
+        $product->load(['penjual', 'category']);
 
         return view('admin.products.show', compact('product'));
     }

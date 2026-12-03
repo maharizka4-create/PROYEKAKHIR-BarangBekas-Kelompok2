@@ -33,9 +33,9 @@
                     class="rounded-xl border-slate-200 py-3 text-sm focus:border-blue-600 focus:ring-blue-600 lg:w-56">
                 <option value="">Semua kategori</option>
                 @foreach ($categories as $c)
-                    <option value="{{ $c->name }}" @selected(request('kategori') == $c->name)>
-                        {{ $c->name }}
-                    </option>
+                <option value="{{ $c->id }}" @selected(request('kategori') == $c->id)>
+                    {{ $c->name }}
+                </option>
                 @endforeach
             </select>
 
@@ -124,7 +124,7 @@
 
                                 <td class="border border-blue-200 px-4 py-3 text-center">
                                     <span class="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
-                                        {{ $p->category ?: '-' }}
+                                        {{ $p->category?->name ?? $p->getRawOriginal('category') ?? '-' }}
                                     </span>
                                 </td>
 

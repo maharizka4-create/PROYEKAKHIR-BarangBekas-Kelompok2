@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+use App\Models\Category;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -33,29 +34,33 @@ class Product extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }  
 
     public function imageUrl(): ?string
     {
         if (! $this->image) {
             return null;
         }
-
+    
+        // Jika sudah berupa URL lengkap
         if (filter_var($this->image, FILTER_VALIDATE_URL)) {
             return $this->image;
         }
-
+    
+        // Gambar yang tersimpan di folder images lokal
         if (str_starts_with($this->image, 'images/')) {
             return asset($this->image);
         }
-
-        if (file_exists(public_path('storage/' . $this->image))) {
-            return asset('storage/' . $this->image);
-        }
-
+    
+        // Gambar produk di Supabase Storage
         try {
             return Storage::disk('supabase')->url($this->image);
-        } catch (\Throwable) {
-            return asset('storage/' . $this->image);
+        } catch (\Throwable $e) {
+            return null;
         }
     }
+    
 }
