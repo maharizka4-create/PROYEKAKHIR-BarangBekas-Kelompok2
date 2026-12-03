@@ -58,12 +58,12 @@
         $rupiah = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
 
         // Kalau nanti controller mengirim $semuaOrders (tanpa halaman), cetak memakai itu
-        $daftar    = $semuaOrders ?? $orders;
-        $adaSemua  = isset($semuaOrders);
+        $daftar   = $semuaOrders ?? $orders;
+        $adaSemua = isset($semuaOrders);
 
-        $now        = now()->locale('id');
-        $tglCetak   = $now->translatedFormat('d F Y');
-        $jamCetak   = $now->format('H:i');
+        $now      = now()->locale('id');
+        $tglCetak = $now->translatedFormat('d F Y');
+        $jamCetak = $now->format('H:i');
     @endphp
 
     <style>
@@ -85,7 +85,7 @@
                 border-top: 3px solid #1e3a8a;
                 font: 700 8.5pt Arial, sans-serif;
                 color: #1e3a8a;
-                background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='10' fill='%231e3a8a'/><path d='M36.5 18.5A14 14 0 1 0 38 26' fill='none' stroke='%2393c5fd' stroke-width='3' stroke-linecap='round'/><path d='M37.5 10.5v8h-8' fill='none' stroke='%2393c5fd' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><text x='24' y='31.5' text-anchor='middle' font-family='Arial' font-weight='700' font-size='20' fill='white'>S</text></svg>") no-repeat left 2mm;
+                background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='10' fill='%231e40af'/><text x='24' y='33' text-anchor='middle' font-family='Arial' font-weight='700' font-size='28' fill='white'>S</text></svg>") no-repeat left 2mm;
                 background-size: 5mm 5mm;
             }
 
@@ -135,12 +135,26 @@
                 box-sizing: border-box;
             }
 
+            /* Kop: logo di kiri, nama di tengah */
             .dk-head { border-top: 6px solid #1e3a8a; padding-top: 10px; }
-            .dk-head-row { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; border-bottom: 2px solid #3b82f6; }
-            .dk-logo { width: 58px; height: 58px; flex: none; }
-            .dk-nama { font-family: Arial, sans-serif; font-size: 22pt; font-weight: 700; letter-spacing: 3px; color: #1e3a8a; line-height: 1; }
+            .dk-head-row { position: relative; text-align: center; min-height: 62px; padding: 2px 0 10px; border-bottom: 2px solid #3b82f6; }
+            .dk-logo {
+                position: absolute; left: 0; top: 2px;
+                width: 56px; height: 56px;
+                border-radius: 14px;
+                background: #1e40af; color: #fff;
+                font-family: Arial, sans-serif; font-weight: 800; font-size: 30px;
+                line-height: 56px; text-align: center;
+            }
+            .dk-nama { font-family: Arial, sans-serif; font-size: 24pt; font-weight: 700; letter-spacing: 3px; color: #1e3a8a; line-height: 1.1; }
             .dk-sub { font-family: Arial, sans-serif; font-size: 10pt; color: #3b82f6; margin-top: 4px; letter-spacing: .5px; }
-            .dk-judul { margin-top: 14px; text-align: center; font-family: Arial, sans-serif; font-size: 14pt; font-weight: 700; letter-spacing: 1.5px; color: #1e3a8a; }
+            .dk-judul {
+                margin-top: 16px; padding: 6px 0;
+                text-align: center;
+                border-top: 1px solid #1e3a8a; border-bottom: 1px solid #1e3a8a;
+                font-family: Arial, sans-serif; font-size: 17pt; font-weight: 800; letter-spacing: 2px;
+                color: #1e3a8a;
+            }
             .dk-info { margin: 10px 0 4px; font-size: 10pt; line-height: 1.55; }
             .dk-info b { display: inline-block; width: 62px; font-weight: 700; }
 
@@ -387,17 +401,9 @@
         {{-- KOP --}}
         <div class="dk-head">
             <div class="dk-head-row">
-                <svg class="dk-logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="48" height="48" rx="10" fill="#1e3a8a"/>
-                    <path d="M36.5 18.5A14 14 0 1 0 38 26" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M37.5 10.5v8h-8" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <text x="24" y="31.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#ffffff">S</text>
-                </svg>
-
-                <div>
-                    <div class="dk-nama">SEKENOVA</div>
-                    <div class="dk-sub">Marketplace Barang Bekas</div>
-                </div>
+                <div class="dk-logo">S</div>
+                <div class="dk-nama">SEKENOVA</div>
+                <div class="dk-sub">Marketplace Barang Bekas</div>
             </div>
 
             <div class="dk-judul">LAPORAN TRANSAKSI</div>

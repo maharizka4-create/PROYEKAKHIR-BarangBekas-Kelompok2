@@ -45,9 +45,9 @@
                     </p>
                 </div>
 
-                <a href="{{ route('penjual.dashboard') }}"
+                <a href="{{ route(request()->routeIs('user.*') ? 'user.jual' : 'penjual.dashboard') }}"
                    class="px-5 py-3 rounded-xl bg-white border border-coklat-200 text-coklat-800 font-semibold hover:bg-coklat-100 transition">
-                    ← Dashboard
+                    ← Kembali
                 </a>
             </div>
 
@@ -355,7 +355,7 @@
 
                             @if ($bolehDikirim)
                                 <form
-                                    action="{{ route('penjual.orders.kirim', $order) }}"
+                                    action="{{ route(request()->routeIs('user.*') ? 'user.sales.orders.kirim' : 'penjual.orders.kirim', $order) }}"
                                     method="POST"
                                     onsubmit="return confirm('Apakah pesanan ini sudah siap dikirim?')">
 

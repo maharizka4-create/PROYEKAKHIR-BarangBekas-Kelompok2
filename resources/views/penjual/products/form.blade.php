@@ -102,8 +102,8 @@
 <div>
     <label class="{{ $label }}">Foto barang</label>
 
-    @if (isset($product) && $product->image)
-        <img src="{{ asset('storage/' . $product->image) }}"
+    @if (isset($product) && $product->imageUrl())
+        <img src="{{ $product->imageUrl() }}"
             class="w-32 h-32 object-cover rounded-2xl mb-3"
             alt="Foto barang">
     @endif

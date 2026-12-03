@@ -50,10 +50,20 @@
     ])->first(fn ($route) => \Illuminate\Support\Facades\Route::has($route));
 
     $fotoBarang = function ($path) {
-        if (!$path) return null;
+        if (! $path) {
+            return null;
+        }
 
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
             return $path;
+        }
+
+        if (str_starts_with($path, 'images/')) {
+            return asset($path);
+        }
+
+        if (file_exists(public_path('storage/' . $path))) {
+            return asset('storage/' . $path);
         }
 
         try {

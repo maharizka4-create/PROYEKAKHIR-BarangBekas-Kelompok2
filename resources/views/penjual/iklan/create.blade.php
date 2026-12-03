@@ -20,8 +20,8 @@
                 </h3>
 
                 <div class="flex items-center gap-4">
-                    @if($product->image)
-                        <img src="{{ asset('storage/' . $product->image) }}"
+                    @if($product->imageUrl())
+                        <img src="{{ $product->imageUrl() }}"
                              alt="{{ $product->name }}"
                              class="w-20 h-20 object-cover rounded-xl">
                     @else

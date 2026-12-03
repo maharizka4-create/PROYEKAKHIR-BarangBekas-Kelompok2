@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="420" fill="url(#bg)"/>
+  <circle cx="515" cy="75" r="95" fill="#4338CA" opacity="0.08"/>
+  <circle cx="85" cy="365" r="110" fill="#4338CA" opacity="0.08"/>
+  <rect x="44" y="34" width="142" height="32" rx="16" fill="#4338CA" opacity="0.14"/>
+  <text x="115" y="55" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#4338CA" text-anchor="middle" letter-spacing="1.2">ELEKTRONIK</text>
+  
+            <rect x="155" y="148" width="290" height="128" rx="14" fill="#1E293B"/>
+            <rect x="172" y="164" width="256" height="96" rx="8" fill="#334155"/>
+            <rect x="180" y="172" width="26" height="20" rx="4" fill="#EA580C"/>
+            <rect x="212" y="172" width="165" height="20" rx="4" fill="#CBD5E1"/>
+            <rect x="383" y="172" width="37" height="20" rx="4" fill="#64748B"/>
+            <rect x="180" y="198" width="240" height="20" rx="4" fill="#E2E8F0"/>
+            <rect x="180" y="224" width="52" height="20" rx="4" fill="#64748B"/>
+            <rect x="238" y="224" width="115" height="20" rx="4" fill="#CBD5E1"/>
+            <rect x="359" y="224" width="61" height="20" rx="4" fill="#4338CA"/>
+        
+  <text x="300" y="352" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#1E293B" text-anchor="middle">Keychron K2</text>
+  <text x="300" y="382" font-family="Arial, sans-serif" font-size="15" font-weight="500" fill="#64748B" text-anchor="middle">Mechanical Wireless</text>
+</svg>

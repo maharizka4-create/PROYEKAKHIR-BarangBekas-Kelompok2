@@ -1,18 +1,6 @@
 @php
     // Ambil alamat foto barang (aman: kalau gagal, tampil huruf pertama)
-    $fotoBarang = function ($barang) {
-        if (! $barang->image) {
-            return null;
-        }
-        if (filter_var($barang->image, FILTER_VALIDATE_URL)) {
-            return $barang->image;
-        }
-        try {
-            return \Illuminate\Support\Facades\Storage::disk('supabase')->url($barang->image);
-        } catch (\Throwable $e) {
-            return null;
-        }
-    };
+    $fotoBarang = fn ($barang) => $barang?->imageUrl();
 @endphp
 
 <x-admin-layout>

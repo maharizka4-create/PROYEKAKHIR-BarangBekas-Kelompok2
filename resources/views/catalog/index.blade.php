@@ -111,6 +111,19 @@
             padding: 48px 0;
         }
 
+        header {
+            background: #ffffff;
+            border-bottom-color: #dbeafe;
+        }
+
+        .logo { color: #1e3a8a; }
+        .logo-icon { background: #1e40af; }
+        .logo-text small { color: #64748b; }
+        nav a:hover { color: #2563eb; }
+        .nav-button { background: #1e40af; white-space: nowrap; }
+        .nav-button:hover { background: #1d4ed8; color: #ffffff; }
+        nav a.nav-active { color: #1d4ed8; font-weight: 700; border-bottom: 2px solid #1d4ed8; padding-bottom: 4px; }
+
         .hero-box {
             background: linear-gradient(120deg, #301b11, #68432d, #95613b);
             border-radius: 24px;
@@ -480,7 +493,20 @@
                 padding: 25px 0;
             }
 
-            .hero-box {
+            header {
+            background: #ffffff;
+            border-bottom-color: #dbeafe;
+        }
+
+        .logo { color: #1e3a8a; }
+        .logo-icon { background: #1e40af; }
+        .logo-text small { color: #64748b; }
+        nav a:hover { color: #2563eb; }
+        .nav-button { background: #1e40af; white-space: nowrap; }
+        .nav-button:hover { background: #1d4ed8; color: #ffffff; }
+        nav a.nav-active { color: #1d4ed8; font-weight: 700; border-bottom: 2px solid #1d4ed8; padding-bottom: 4px; }
+
+        .hero-box {
                 padding: 35px 25px;
                 border-radius: 17px;
             }
@@ -559,8 +585,9 @@
         .logo-icon { background: #1e40af; }
         .logo-text small { color: #64748b; }
         nav a:hover { color: #2563eb; }
-        .nav-button { background: #1e40af; }
-        .nav-button:hover { background: #1d4ed8; }
+        .nav-button { background: #1e40af; white-space: nowrap; }
+        .nav-button:hover { background: #1d4ed8; color: #ffffff; }
+        nav a.nav-active { color: #1d4ed8; font-weight: 700; border-bottom: 2px solid #1d4ed8; padding-bottom: 4px; }
 
         .hero-box {
             background: linear-gradient(120deg, #102b65, #1e40af, #3478f6);
@@ -641,11 +668,17 @@
         </a>
 
         <nav>
-            <a href="/">Beranda</a>
-            <a href="{{ route('catalog.index') }}">Katalog</a>
+            <a href="{{ route('home') }}">Home</a>
+            <a href="{{ route('catalog.index') }}" class="nav-active">Katalog</a>
 
             @auth
-                <a href="{{ route('dashboard') }}">Dashboard</a>
+                @if (auth()->user()->hasAnyRole(['user', 'penjual']))
+                    <a href="{{ route('user.dashboard') }}">Beli</a>
+                    <a href="{{ route('user.jual') }}">Jual</a>
+                    <a href="{{ route('profile.edit') }}" class="nav-button">Profil</a>
+                @else
+                    <a href="{{ route('dashboard') }}" class="nav-button">Dashboard</a>
+                @endif
             @else
                 <a href="{{ route('login') }}">Masuk</a>
                 <a href="{{ route('register') }}" class="nav-button">Daftar</a>
@@ -781,11 +814,9 @@
                     {{-- FOTO PRODUK --}}
                     <div class="product-image">
 
-                        @if ($product->image)
+                        @if ($product->imageUrl())
                             @php
-                                $fotoUrl = filter_var($product->image, FILTER_VALIDATE_URL)
-                                    ? $product->image
-                                    : \Illuminate\Support\Facades\Storage::disk('supabase')->url($product->image);
+                                $fotoUrl = $product->imageUrl();
                             @endphp
 
                             <img

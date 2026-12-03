@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF2F2"/>
+      <stop offset="100%" stop-color="#FEE2E2"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="420" fill="url(#bg)"/>
+  <circle cx="515" cy="75" r="95" fill="#DC2626" opacity="0.08"/>
+  <circle cx="85" cy="365" r="110" fill="#DC2626" opacity="0.08"/>
+  <rect x="44" y="34" width="142" height="32" rx="16" fill="#DC2626" opacity="0.14"/>
+  <text x="115" y="55" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#DC2626" text-anchor="middle" letter-spacing="1.2">KENDARAAN</text>
+  
+            <path d="M195 255 C195 145, 275 100, 345 115 C405 128, 425 185, 415 245 L370 278 L220 278 Z" fill="#1E293B"/>
+            <path d="M295 148 L414 168 C420 198, 414 218, 398 228 L295 215 Z" fill="#38BDF8" opacity="0.88"/>
+            <path d="M210 218 L295 190 L295 220 L215 242 Z" fill="#DC2626"/>
+            <path d="M320 245 L395 235 L385 268 L315 272 Z" fill="#DC2626"/>
+        
+  <text x="300" y="352" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#1E293B" text-anchor="middle">Helm KYT NX Race</text>
+  <text x="300" y="382" font-family="Arial, sans-serif" font-size="15" font-weight="500" fill="#64748B" text-anchor="middle">Full Face Safety</text>
+</svg>

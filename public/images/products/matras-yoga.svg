@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="100%" stop-color="#EDE9FE"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="420" fill="url(#bg)"/>
+  <circle cx="515" cy="75" r="95" fill="#7C3AED" opacity="0.08"/>
+  <circle cx="85" cy="365" r="110" fill="#7C3AED" opacity="0.08"/>
+  <rect x="44" y="34" width="142" height="32" rx="16" fill="#7C3AED" opacity="0.14"/>
+  <text x="115" y="55" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#7C3AED" text-anchor="middle" letter-spacing="1.2">OLAHRAGA</text>
+  
+            <rect x="170" y="165" width="245" height="105" rx="18" fill="#7C3AED"/>
+            <ellipse cx="395" cy="217" rx="34" ry="52" fill="#5B21B6"/>
+            <ellipse cx="395" cy="217" rx="18" ry="28" fill="#EDE9FE"/>
+            <rect x="235" y="165" width="16" height="105" fill="#4C1D95" opacity="0.5"/>
+            <rect x="315" y="165" width="16" height="105" fill="#4C1D95" opacity="0.5"/>
+        
+  <text x="300" y="352" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#4C1D95" text-anchor="middle">Matras Yoga 8mm</text>
+  <text x="300" y="382" font-family="Arial, sans-serif" font-size="15" font-weight="500" fill="#64748B" text-anchor="middle">Anti Slip + Tas</text>
+</svg>

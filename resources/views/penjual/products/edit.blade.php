@@ -20,7 +20,7 @@
     @endif
 
     <form
-        action="{{ route('penjual.products.update', $product) }}"
+        action="{{ route(request()->routeIs('user.products.*') ? 'user.products.update' : 'penjual.products.update', $product) }}"
         method="POST"
         enctype="multipart/form-data"
         class="bg-white rounded-xl shadow p-6 space-y-5">
@@ -38,7 +38,7 @@
             </button>
 
             <a
-                href="{{ route('penjual.products.index') }}"
+                href="{{ route(request()->routeIs('user.products.*') ? 'user.products.index' : 'penjual.products.index') }}"
                 class="px-5 py-3 rounded-lg bg-gray-200">
                 Batal
             </a>

@@ -74,13 +74,27 @@
         ];
 
         $getImageUrl = function ($image) {
-            if (!$image) {
+            if (! $image) {
                 return null;
             }
 
-            return filter_var($image, FILTER_VALIDATE_URL)
-                ? $image
-                : \Illuminate\Support\Facades\Storage::disk('supabase')->url($image);
+            if (filter_var($image, FILTER_VALIDATE_URL)) {
+                return $image;
+            }
+
+            if (str_starts_with($image, 'images/')) {
+                return asset($image);
+            }
+
+            if (file_exists(public_path('storage/' . $image))) {
+                return asset('storage/' . $image);
+            }
+
+            try {
+                return \Illuminate\Support\Facades\Storage::disk('supabase')->url($image);
+            } catch (\Throwable) {
+                return asset('storage/' . $image);
+            }
         };
     @endphp
 
@@ -90,87 +104,7 @@
             NAVBAR SEKENOVA
         =========================================== --}}
 
-        <header class="sticky top-0 z-50 bg-white border-b border-blue-200 shadow-sm">
-
-            <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-
-                {{-- LOGO --}}
-                <a href="{{ url('/') }}" class="flex items-center gap-3">
-
-                    <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-xl"
-                        style="background-color:#123BA5;color:#ffffff;">
-                        S
-                    </div>
-
-                    <div>
-                        <h1 class="text-xl font-extrabold tracking-widest text-blue-900">
-                            SEKENOVA
-                        </h1>
-
-                        <p class="text-xs text-blue-600">
-                            Every item deserves a second story
-                        </p>
-                    </div>
-
-                </a>
-
-                {{-- NAVIGASI --}}
-                <nav class="hidden md:flex items-center gap-8">
-
-                    <a href="{{ url('/') }}"
-                    class="font-semibold text-blue-900 hover:text-blue-600">
-                        Beranda
-                    </a>
-
-                    <a href="{{ route('catalog.index') }}"
-                    class="font-semibold text-blue-700 hover:text-blue-900">
-                        Katalog
-                    </a>
-
-                </nav>
-
-                {{-- TOMBOL AUTENTIKASI --}}
-                <div class="flex items-center gap-3">
-
-                    @auth
-
-                        {{-- JIKA SUDAH LOGIN --}}
-                        <a href="{{ route('dashboard') }}"
-                        class="px-5 py-2.5 rounded-xl text-white font-semibold transition hover:opacity-90"
-                        style="background-color:#123BA5;">
-                            Dashboard
-                        </a>
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <button type="submit"
-                                    class="px-5 py-2.5 rounded-xl font-semibold text-red-600 border border-red-200 hover:bg-red-50 transition">
-                                Logout
-                            </button>
-                        </form>
-
-                    @else
-
-                        {{-- JIKA BELUM LOGIN --}}
-                        <a href="{{ route('login') }}"
-                        class="px-5 py-2.5 rounded-xl text-blue-900 font-semibold hover:bg-blue-100 transition">
-                            Masuk
-                        </a>
-
-                        <a href="{{ route('register') }}"
-                        class="px-5 py-2.5 rounded-xl text-white font-semibold transition hover:opacity-90"
-                        style="background-color:#123BA5;">
-                            Daftar
-                        </a>
-
-                    @endauth
-
-                </div>
-
-            </div>
-
-</header>
+        @include('layouts.navigation')
 
 
         {{-- ==========================================

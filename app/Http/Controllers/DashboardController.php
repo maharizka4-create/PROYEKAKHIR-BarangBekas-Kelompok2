@@ -97,7 +97,7 @@ class DashboardController extends Controller
         ));
     }
 
-    // DASHBOARD PENJUAL
+    // DASHBOARD PENJUAL (juga dipakai sebagai DASBOR JUAL untuk akun user)
     public function penjual()
     {
         $user = auth()->user();
@@ -229,7 +229,12 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
-        return view('dashboard.penjual', compact(
+        // Akun user memakai tampilan "Jual", akun penjual lama memakai tampilan lama
+        $tampilan = request()->routeIs('user.*')
+            ? 'dashboard.jual'
+            : 'dashboard.penjual';
+
+        return view($tampilan, compact(
             'totalProduk',
             'produkDisetujui',
             'produkMenunggu',

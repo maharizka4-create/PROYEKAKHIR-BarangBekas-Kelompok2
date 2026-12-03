@@ -23,7 +23,7 @@
                     <p class="text-sm text-red-800 mt-1">
                         {{ $product->alasan_penolakan ?: 'Admin belum menuliskan alasan penolakan.' }}
                     </p>
-                    <a href="{{ route('penjual.products.edit', $product) }}"
+                    <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.edit' : 'penjual.products.edit', $product) }}"
                        class="inline-block mt-3 text-sm font-semibold text-red-900 underline underline-offset-2">
                         Perbaiki barang
                     </a>
@@ -32,8 +32,8 @@
 
             <div class="bg-white rounded-3xl border border-coklat-100 shadow-sm p-6 sm:p-8">
                 <div class="flex flex-col sm:flex-row gap-6">
-                    @if ($product->image)
-                        <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}"
+                    @if ($product->imageUrl())
+                        <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}"
                              class="w-full sm:w-52 h-52 object-cover rounded-2xl flex-shrink-0">
                     @endif
 
@@ -74,11 +74,11 @@
                 </div>
 
                 <div class="mt-6 flex flex-wrap items-center gap-4">
-                    <a href="{{ route('penjual.products.edit', $product) }}"
+                    <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.edit' : 'penjual.products.edit', $product) }}"
                        class="bg-coklat-800 hover:bg-coklat-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">
                         Edit barang
                     </a>
-                    <a href="{{ route('penjual.products.index') }}"
+                    <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.index' : 'penjual.products.index') }}"
                        class="text-sm font-semibold text-coklat-700 hover:text-coklat-900">
                         Kembali ke daftar barang
                     </a>

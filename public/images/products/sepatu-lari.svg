@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FFEDD5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="420" fill="url(#bg)"/>
+  <circle cx="515" cy="75" r="95" fill="#EA580C" opacity="0.08"/>
+  <circle cx="85" cy="365" r="110" fill="#EA580C" opacity="0.08"/>
+  <rect x="44" y="34" width="142" height="32" rx="16" fill="#EA580C" opacity="0.14"/>
+  <text x="115" y="55" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#EA580C" text-anchor="middle" letter-spacing="1.2">OLAHRAGA</text>
+  
+            <path d="M165 240 L215 175 L275 190 L330 220 L435 235 C445 245, 442 268, 425 272 L165 272 C152 272, 152 252, 165 240 Z" fill="#EA580C"/>
+            <path d="M155 262 L440 262 L434 282 L162 282 Z" fill="#FFFFFF"/>
+            <path d="M245 225 C285 240, 330 232, 375 215 C340 245, 290 255, 245 238 Z" fill="#FFFFFF"/>
+            <line x1="245" y1="185" x2="270" y2="175" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+            <line x1="262" y1="195" x2="288" y2="185" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        
+  <text x="300" y="352" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#1E293B" text-anchor="middle">Nike Pegasus 39</text>
+  <text x="300" y="382" font-family="Arial, sans-serif" font-size="15" font-weight="500" fill="#64748B" text-anchor="middle">Running Shoes</text>
+</svg>

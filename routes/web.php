@@ -286,12 +286,17 @@ Route::middleware(['auth'])->group(function () {
     // USER / PEMBELI
     // ==================================================
 
-    Route::middleware(['role:user'])
+        Route::middleware(['role:user|penjual'])
         ->prefix('user')
         ->name('user.')
         ->group(function () {
 
-            // DASHBOARD USER
+        // DASBOR JUAL
+        Route::get('/jual', [
+        DashboardController::class, 'penjual'
+        ])->name('jual');    
+        
+        // DASHBOARD USER
             Route::get('/dashboard', [
                 DashboardController::class, 'user'
             ])->name('dashboard');

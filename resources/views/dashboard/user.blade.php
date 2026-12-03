@@ -360,91 +360,33 @@
         ];
 
         $getImageUrl = function ($image) {
-            if (!$image) {
+            if (! $image) {
                 return null;
             }
 
-            return filter_var($image, FILTER_VALIDATE_URL)
-                ? $image
-                : \Illuminate\Support\Facades\Storage::disk('supabase')->url($image);
+            if (filter_var($image, FILTER_VALIDATE_URL)) {
+                return $image;
+            }
+
+            if (str_starts_with($image, 'images/')) {
+                return asset($image);
+            }
+
+            if (file_exists(public_path('storage/' . $image))) {
+                return asset('storage/' . $image);
+            }
+
+            try {
+                return \Illuminate\Support\Facades\Storage::disk('supabase')->url($image);
+            } catch (\Throwable) {
+                return asset('storage/' . $image);
+            }
         };
     @endphp
 
     {{-- NAVBAR --}}
 
-    <header class="sticky top-0 z-50 bg-white border-b border-blue-200 shadow-sm">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-
-            <div class="flex items-center gap-3 min-w-0">
-        <button type="button"
-                id="sidebarToggle"
-                onclick="toggleUserSidebar()"
-                aria-label="Buka menu Aktivitas Marketplace"
-                aria-controls="userSidebar"
-                aria-expanded="false"
-                class="w-11 h-11 flex items-center justify-center
-                    rounded-xl bg-blue-100 text-blue-800
-                    hover:bg-blue-200 transition">
-
-            <svg xmlns="http://www.w3.org/2000/svg"
-                width="24" height="24" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M4 6h16M4 12h16M4 18h16"/>
-            </svg>
-        </button>
-
-            <a href="{{ url('/') }}" class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-xl"
-                     style="background-color:#123BA5;color:#ffffff;">
-                    S
-                </div>
-
-                <div>
-                    <h1 class="text-xl font-extrabold tracking-widest text-blue-900">
-                        SEKENOVA
-                    </h1>
-                    <p class="text-xs text-blue-600">
-                        Every item deserves a second story
-                    </p>
-                </div>
-            </a>
-            </div>
-
-            <nav class="hidden md:flex items-center gap-8">
-                <a href="{{ url('/') }}" class="font-semibold text-blue-900 hover:text-blue-600">
-                    Beranda
-                </a>
-
-                <a href="{{ route('catalog.index') }}" class="font-semibold text-blue-700 hover:text-blue-900">
-                    Katalog
-                </a>
-            </nav>
-
-            <div class="flex items-center gap-3">
-                @auth
-                    <a href="{{ route('dashboard') }}"
-                       class="px-5 py-2.5 rounded-xl text-white font-semibold transition"
-                       style="background-color:#123BA5;">
-                        Dashboard
-                    </a>
-                @else
-                    <a href="{{ route('login') }}"
-                       class="hidden sm:inline-block px-5 py-2.5 rounded-xl text-blue-900 font-semibold hover:bg-blue-100 transition">
-                        Masuk
-                    </a>
-
-                    <a href="{{ route('register') }}"
-                       class="px-5 py-2.5 rounded-xl text-white font-semibold transition"
-                       style="background-color:#123BA5;">
-                        Daftar
-                    </a>
-                @endauth
-            </div>
-
-        </div>
-    </header>
+    @include('layouts.navigation', ['showUserSidebarToggle' => true])
 
     {{-- OVERLAY --}}
     <div id="sidebarOverlay"

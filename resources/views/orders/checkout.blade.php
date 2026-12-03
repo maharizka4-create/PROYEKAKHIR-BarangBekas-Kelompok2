@@ -381,11 +381,12 @@
 
                                 <div class="checkout-product">
 
-                                    @if ($product->image)
+                                    @if ($product->imageUrl())
                                         <img
-                                            src="{{ filter_var($product->image, FILTER_VALIDATE_URL) ? $product->image : asset('storage/' . $product->image) }}"
+                                            src="{{ $product->imageUrl() }}"
                                             alt="{{ $product->name }}"
-                                            class="checkout-product-image">
+                                            class="checkout-product-image"
+                                            onerror="this.style.display='none';">
                                     @else
                                         <div class="checkout-product-image flex items-center justify-center text-4xl">
                                             📦

@@ -160,7 +160,12 @@ class ProductController extends Controller
         $product->update($data);
 
         // Hapus foto lama setelah update berhasil.
-        if ($request->hasFile('foto') && $fotoLama) {
+        if (
+            $request->hasFile('foto')
+            && $fotoLama
+            && ! str_starts_with($fotoLama, 'images/')
+            && ! filter_var($fotoLama, FILTER_VALIDATE_URL)
+        ) {
             Storage::disk('supabase')->delete($fotoLama);
         }
 
@@ -196,7 +201,11 @@ class ProductController extends Controller
         }
 
         // Hapus foto dari Supabase.
-        if ($product->image) {
+        if (
+            $product->image
+            && ! str_starts_with($product->image, 'images/')
+            && ! filter_var($product->image, FILTER_VALIDATE_URL)
+        ) {
             Storage::disk('supabase')->delete($product->image);
         }
 

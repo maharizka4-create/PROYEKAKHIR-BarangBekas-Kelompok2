@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="420" fill="url(#bg)"/>
+  <circle cx="515" cy="75" r="95" fill="#1D4ED8" opacity="0.08"/>
+  <circle cx="85" cy="365" r="110" fill="#1D4ED8" opacity="0.08"/>
+  <rect x="44" y="34" width="142" height="32" rx="16" fill="#1D4ED8" opacity="0.14"/>
+  <text x="115" y="55" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#1D4ED8" text-anchor="middle" letter-spacing="1.2">KENDARAAN</text>
+  
+            <circle cx="195" cy="255" r="46" fill="#1E293B"/><circle cx="195" cy="255" r="24" fill="#94A3B8"/><circle cx="195" cy="255" r="10" fill="#E2E8F0"/>
+            <circle cx="405" cy="255" r="46" fill="#1E293B"/><circle cx="405" cy="255" r="24" fill="#94A3B8"/><circle cx="405" cy="255" r="10" fill="#E2E8F0"/>
+            <path d="M185 245 L235 160 L335 165 L390 245 Z" fill="#1D4ED8"/>
+            <path d="M225 160 L295 150 L325 180 L235 185 Z" fill="#0F172A"/>
+            <path d="M350 130 L385 130 L405 235 L378 235 Z" fill="#2563EB"/>
+            <rect x="335" y="118" width="42" height="14" rx="7" fill="#0F172A"/>
+            <circle cx="386" cy="148" r="10" fill="#FDE047"/>
+        
+  <text x="300" y="352" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#0F172A" text-anchor="middle">Honda Beat 2019</text>
+  <text x="300" y="382" font-family="Arial, sans-serif" font-size="15" font-weight="500" fill="#64748B" text-anchor="middle">Matic Irit & Terawat</text>
+</svg>

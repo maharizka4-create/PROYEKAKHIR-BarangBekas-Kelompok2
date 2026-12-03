@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="420" fill="url(#bg)"/>
+  <circle cx="515" cy="75" r="95" fill="#334155" opacity="0.08"/>
+  <circle cx="85" cy="365" r="110" fill="#334155" opacity="0.08"/>
+  <rect x="44" y="34" width="142" height="32" rx="16" fill="#334155" opacity="0.14"/>
+  <text x="115" y="55" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle" letter-spacing="1.2">PAKAIAN</text>
+  
+            <path d="M250 110 C275 82, 325 82, 350 110 L422 168 L392 205 L368 178 L368 282 L232 282 L232 178 L208 205 L178 168 Z" fill="#334155"/>
+            <ellipse cx="300" cy="112" rx="34" ry="22" fill="#1E293B"/>
+            <path d="M262 215 L338 215 L348 258 L252 258 Z" fill="#1E293B" opacity="0.7"/>
+            <line x1="286" y1="125" x2="286" y2="165" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+            <line x1="314" y1="125" x2="314" y2="165" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+        
+  <text x="300" y="352" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#0F172A" text-anchor="middle">Hoodie Oversize</text>
+  <text x="300" y="382" font-family="Arial, sans-serif" font-size="15" font-weight="500" fill="#64748B" text-anchor="middle">Fleece Hangat</text>
+</svg>

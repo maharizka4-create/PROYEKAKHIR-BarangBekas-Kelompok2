@@ -28,8 +28,8 @@
                     @endif
                 </div>
 
-                @if ($product->image)
-                    <img src="{{ asset('storage/' . $product->image) }}"
+                @if ($product->imageUrl())
+                    <img src="{{ $product->imageUrl() }}"
                         alt="{{ $product->name }}"
                         class="w-full max-h-80 object-contain rounded-lg">
                 @endif

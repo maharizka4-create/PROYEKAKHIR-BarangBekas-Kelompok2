@@ -10,19 +10,7 @@
 <body class="min-h-screen bg-blue-50 text-blue-950 font-sans">
 
     {{-- NAVBAR --}}
-    <header class="bg-white border-b border-blue-200">
-        <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
-            <a href="{{ route('user.dashboard') }}"
-               class="text-xl font-extrabold tracking-wide text-blue-900">
-                SEKENOVA
-            </a>
-
-            <a href="{{ route('user.dashboard') }}"
-               class="text-sm font-semibold text-blue-700 hover:text-blue-900">
-                Kembali ke Dashboard
-            </a>
-        </div>
-    </header>
+    @include('layouts.navigation')
 
     <main class="max-w-6xl mx-auto px-6 py-10">
 

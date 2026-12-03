@@ -90,6 +90,27 @@
             color: #a77a52;
         }
 
+        .nav-button {
+            background: #503321;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 9px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .nav-button:hover {
+            color: white;
+            opacity: 0.92;
+        }
+
+        nav a.nav-active {
+            color: #503321;
+            font-weight: 700;
+            border-bottom: 2px solid #503321;
+            padding-bottom: 4px;
+        }
+
         .breadcrumb {
             padding: 30px 0;
             font-size: 13px;
@@ -301,14 +322,20 @@
         </a>
 
         <nav>
-            <a href="/">Beranda</a>
-            <a href="{{ route('catalog.index') }}">Katalog</a>
+            <a href="{{ route('home') }}">Home</a>
+            <a href="{{ route('catalog.index') }}" class="nav-active">Katalog</a>
 
             @auth
-                <a href="{{ route('dashboard') }}">Dashboard</a>
+                @if (auth()->user()->hasAnyRole(['user', 'penjual']))
+                    <a href="{{ route('user.dashboard') }}">Beli</a>
+                    <a href="{{ route('user.jual') }}">Jual</a>
+                    <a href="{{ route('profile.edit') }}" class="nav-button">Profil</a>
+                @else
+                    <a href="{{ route('dashboard') }}" class="nav-button">Dashboard</a>
+                @endif
             @else
                 <a href="{{ route('login') }}">Masuk</a>
-                <a href="{{ route('register') }}">Daftar</a>
+                <a href="{{ route('register') }}" class="nav-button">Daftar</a>
             @endauth
         </nav>
 
@@ -330,12 +357,10 @@
         {{-- FOTO PRODUK --}}
         <div class="product-image">
 
-            @if ($product->image)
+            @if ($product->imageUrl())
 
                 <img
-                    src="{{ filter_var($product->image, FILTER_VALIDATE_URL)
-                        ? $product->image
-                        : asset('storage/' . $product->image) }}"
+                    src="{{ $product->imageUrl() }}"
                     alt="{{ $product->name }}"
                     onerror="this.style.display='none'; this.parentElement.innerHTML='<span>Foto belum tersedia</span>';"
                 >
