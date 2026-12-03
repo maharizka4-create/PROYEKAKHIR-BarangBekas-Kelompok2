@@ -1,52 +1,129 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 class CatalogController extends Controller
 {
     /**
-     * Menampilkan katalog produk yang sudah disetujui Admin.
+     * Daftar subkategori berdasarkan kategori utama.
+     */
+    private function daftarSubkategori(): array
+    {
+        return [
+            'Pakaian' => [
+                'Baju',
+                'Celana',
+                'Rok',
+                'Sepatu',
+                'Tas',
+                'Jaket',
+            ],
+
+            'Elektronik' => [
+                'HP',
+                'Laptop',
+                'Tablet',
+                'Komputer',
+                'Aksesori Elektronik',
+            ],
+
+            'Kendaraan' => [
+                'Mobil',
+                'Motor',
+                'Sepeda',
+            ],
+
+            'Buku' => [
+                'Novel',
+                'Komik',
+                'Buku Pelajaran',
+                'Buku Pengetahuan',
+            ],
+
+            'Peralatan Olahraga' => [
+                'Sepak Bola',
+                'Basket',
+                'Badminton',
+                'Fitness',
+                'Peralatan Olahraga Lainnya',
+            ],
+        ];
+    }
+
+    /**
+     * Menampilkan katalog produk.
      */
     public function index(Request $request): View
     {
-        // Validasi filter dari form katalog.
+        $daftarSubkategori = $this->daftarSubkategori();
+
+        $kategoriTerpilih = $request->input('category');
+
+        $pilihanSubkategori = $daftarSubkategori[$kategoriTerpilih] ?? [];
+
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'string', 'max:100'],
-            'condition' => ['nullable', 'in:seperti_baru,baik,cukup'],
+
+            'category' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::exists('categories', 'name'),
+            ],
+
+            'subcategory' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::in($pilihanSubkategori),
+            ],
+
+            'condition' => [
+                'nullable',
+                'in:seperti_baru,baik,cukup',
+            ],
         ]);
 
-        // Ambil kategori langsung dari tabel categories di database.
-        // Kategori baru yang ditambahkan Admin akan otomatis muncul di katalog.
         $categories = Category::query()
             ->orderBy('name')
             ->get(['name']);
 
-        // Ambil produk yang sudah disetujui Admin dan stoknya masih tersedia.
         $products = Product::query()
             ->where('status', 'approved')
-            ->where('stock', '>', 0)
+
             ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->where('name', 'like', '%' . $search . '%');
             })
+
             ->when($filters['category'] ?? null, function ($query, $category) {
                 $query->where('category', $category);
             })
+
+            ->when($filters['subcategory'] ?? null, function ($query, $subcategory) {
+                $query->where('subcategory', $subcategory);
+            })
+
             ->when($filters['condition'] ?? null, function ($query, $condition) {
                 $query->where('condition', $condition);
             })
+
             ->latest()
             ->paginate(12)
             ->withQueryString();
 
+        $subcategories = $daftarSubkategori[$filters['category'] ?? ''] ?? [];
+
         return view('catalog.index', compact(
             'products',
             'filters',
-            'categories'
+            'categories',
+            'subcategories'
         ));
     }
 
@@ -55,9 +132,8 @@ class CatalogController extends Controller
      */
     public function show(Product $product): View
     {
-        // Produk yang belum disetujui atau stoknya habis tidak ditampilkan.
         abort_unless(
-            $product->status === 'approved' && $product->stock > 0,
+            $product->status === 'approved',
             404
         );
 

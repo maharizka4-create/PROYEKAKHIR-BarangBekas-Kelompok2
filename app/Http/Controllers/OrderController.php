@@ -18,7 +18,6 @@ class OrderController extends Controller
     // =========================================
     // MENAMPILKAN HALAMAN CHECKOUT
     // =========================================
-
     public function create(Product $product): View
     {
         abort_unless(

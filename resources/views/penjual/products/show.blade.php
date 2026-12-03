@@ -68,21 +68,33 @@
                     </div>
                 </div>
 
-                <div class="mt-6 pt-6 border-t border-blue-100">
-                    <p class="text-sm text-blue-600">Deskripsi</p>
-                    <p class="text-blue-950 mt-1 whitespace-pre-line">{{ $product->description ?: '-' }}</p>
+ 
+                {{-- DESKRIPSI BARANG --}}
+                <div class="mt-8 border-t border-blue-100 pt-7">
+                    <p class="text-sm font-semibold text-blue-700 mb-3">
+                        Deskripsi Barang
+                    </p>
+
+                    <p class="text-sm text-blue-950 leading-7 whitespace-pre-line">
+                        {{ $product->description ?: '-' }}
+                    </p>
                 </div>
 
+                {{-- TOMBOL AKSI --}}
+                <div class="mt-8 flex flex-wrap items-center gap-4">
+
                     <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.edit' : 'penjual.products.edit', $product) }}"
-                    class="inline-flex items-center justify-center bg-blue-800 hover:bg-blue-950 text-blue px-5 py-2.5 rounded-xl text-sm font-bold transition">
+                    class="inline-flex items-center justify-center bg-blue-700 hover:bg-blue-800 text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-md shadow-blue-700/20 transition duration-200">
                         Edit Barang
                     </a>
 
                     <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.index' : 'penjual.products.index') }}"
-                       class="text-sm font-semibold text-black-800 hover:text-black-950">
-                        Kembali ke daftar barang
+                    class="inline-flex items-center justify-center border border-blue-200 bg-white hover:bg-blue-50 text-blue-700 px-6 py-3 rounded-xl text-sm font-semibold transition duration-200">
+                        Kembali ke Daftar Barang
                     </a>
+
                 </div>
+
             </div>
         </div>
     </div>

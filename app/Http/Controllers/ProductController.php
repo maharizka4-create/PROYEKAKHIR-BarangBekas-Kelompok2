@@ -198,14 +198,66 @@ class ProductController extends Controller
             ->with('success', 'Barang berhasil dihapus.');
     }
 
+ 
     // VALIDASI FORM
     private function validasi(Request $request): array
     {
+        $daftarSubkategori = [
+            'Pakaian' => [
+                'Baju',
+                'Celana',
+                'Rok',
+                'Sepatu',
+                'Tas',
+                'Jaket',
+            ],
+
+            'Elektronik' => [
+                'HP',
+                'Laptop',
+                'Tablet',
+                'Komputer',
+                'Aksesori Elektronik',
+            ],
+
+            'Kendaraan' => [
+                'Mobil',
+                'Motor',
+                'Sepeda',
+            ],
+
+            'Buku' => [
+                'Novel',
+                'Komik',
+                'Buku Pelajaran',
+                'Buku Pengetahuan',
+            ],
+
+            'Peralatan Olahraga' => [
+                'Sepak Bola',
+                'Basket',
+                'Badminton',
+                'Fitness',
+                'Peralatan Olahraga Lainnya',
+            ],
+        ];
+
+        $kategori = $request->input('category');
+
+        $pilihanSubkategori = $daftarSubkategori[$kategori] ?? [];
+
         return $request->validate([
             'category' => [
                 'required',
                 'string',
                 Rule::exists('categories', 'name'),
+            ],
+
+            'subcategory' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::in($pilihanSubkategori),
             ],
 
             'nama' => [
@@ -249,6 +301,7 @@ class ProductController extends Controller
         return [
             'category_id' => $categoryId,
             'category' => $validated['category'],
+            'subcategory' => $validated['subcategory'],
             'name' => $validated['nama'],
             'description' => $validated['deskripsi'],
             'condition' => $validated['kondisi'],

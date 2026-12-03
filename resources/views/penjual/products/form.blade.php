@@ -47,6 +47,31 @@
         @enderror
     </div>
 
+    {{-- SUBKATEGORI --}}
+    <div>
+        <label class="{{ $label }}">
+            Subkategori Barang <span class="text-red-500">*</span>
+        </label>
+
+        <select
+            name="subcategory"
+            id="subcategory"
+            class="{{ $input }}"
+            required
+            disabled
+        >
+            <option value="">Pilih subkategori barang</option>
+        </select>
+
+        @error('subcategory')
+            <p class="{{ $error }}">{{ $message }}</p>
+        @enderror
+
+        <p class="mt-2 text-xs text-slate-500">
+            Pilih kategori utama terlebih dahulu untuk menampilkan subkategori.
+        </p>
+    </div>
+
     {{-- NAMA BARANG --}}
     <div>
         <label class="{{ $label }}">Nama Barang <span class="text-red-500">*</span></label>
@@ -183,3 +208,76 @@
     </div>
 
 </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const categorySelect = document.querySelector('select[name="category"]');
+    const subcategorySelect = document.getElementById('subcategory');
+
+    const subcategories = {
+        'Pakaian': [
+            'Baju',
+            'Celana',
+            'Rok',
+            'Sepatu',
+            'Tas',
+            'Jaket'
+        ],
+        'Elektronik': [
+            'HP',
+            'Laptop',
+            'Tablet',
+            'Komputer',
+            'Aksesori Elektronik'
+        ],
+        'Kendaraan': [
+            'Mobil',
+            'Motor',
+            'Sepeda'
+        ],
+        'Buku': [
+            'Novel',
+            'Komik',
+            'Buku Pelajaran',
+            'Buku Pengetahuan'
+        ],
+        'Peralatan Olahraga': [
+            'Sepak Bola',
+            'Basket',
+            'Badminton',
+            'Fitness',
+            'Peralatan Olahraga Lainnya'
+        ]
+    };
+
+    const selectedSubcategory = @json(
+        old('subcategory', $product->subcategory ?? '')
+    );
+
+    function updateSubcategories(selected = '') {
+        const category = categorySelect.value;
+        const options = subcategories[category] || [];
+
+        subcategorySelect.innerHTML =
+            '<option value="">Pilih subkategori barang</option>';
+
+        subcategorySelect.disabled = options.length === 0;
+
+        options.forEach(function (item) {
+            const option = document.createElement('option');
+            option.value = item;
+            option.textContent = item;
+            option.selected = item === selected;
+
+            subcategorySelect.appendChild(option);
+        });
+    }
+
+    categorySelect.addEventListener('change', function () {
+        updateSubcategories();
+    });
+
+    updateSubcategories(selectedSubcategory);
+});
+</script>

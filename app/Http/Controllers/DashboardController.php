@@ -119,10 +119,18 @@ class DashboardController extends Controller
             ->where('status', Product::DITOLAK)
             ->count();
 
-        $produkTerjual = (clone $produk)
-            ->where('status', Product::DISETUJUI)
-            ->where('stock', '<=', 0)
-            ->count();
+        // Menghitung produk yang sudah pernah terjual
+        $produkTerjual = OrderItem::query()
+            ->where('penjual_id', $user->id)
+            ->whereHas('order', function ($query) {
+                $query->whereIn('status', [
+                    Order::DIBAYAR,
+                    Order::DIKIRIM,
+                    Order::SELESAI,
+        ]);
+    })
+    ->distinct()
+    ->count('product_id');
 
         $produkTerbaru = (clone $produk)
             ->latest()
@@ -269,8 +277,8 @@ class DashboardController extends Controller
             ])
             ->where('status', Ad::AKTIF)
             ->whereHas('product', function ($query) {
-                $query->where('status', Product::DISETUJUI)
-                    ->where('stock', '>', 0);
+                $query->where('status', Product::DISETUJUI);
+
             })
             ->whereNotNull('starts_at')
             ->where('starts_at', '<=', now())
@@ -281,7 +289,6 @@ class DashboardController extends Controller
 
         $latestProducts = Product::with('penjual')
             ->where('status', Product::DISETUJUI)
-            ->where('stock', '>', 0)
             ->latest()
             ->take(8)
             ->get();
