@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -20,8 +21,8 @@
 
         body {
             font-family: 'Poppins', sans-serif;
-            background: #f9f6f1;
-            color: #493629;
+            background: #f4f7fc;
+            color: #172554;
         }
 
         a {
@@ -37,7 +38,7 @@
 
         header {
             background: white;
-            border-bottom: 1px solid #eadfd3;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .navbar {
@@ -51,11 +52,11 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            color: #503321;
+            color: #123ba5;
         }
 
         .logo-icon {
-            background: #503321;
+            background: #123ba5;
             color: white;
             width: 44px;
             height: 44px;
@@ -75,7 +76,7 @@
 
         .logo-text small {
             display: block;
-            color: #98745b;
+            color: #64748b;
             font-size: 10px;
         }
 
@@ -87,11 +88,11 @@
         }
 
         nav a:hover {
-            color: #a77a52;
+            color: #2563eb;
         }
 
         .nav-button {
-            background: #503321;
+            background: #123ba5;
             color: white;
             padding: 10px 20px;
             border-radius: 9px;
@@ -101,24 +102,24 @@
 
         .nav-button:hover {
             color: white;
-            opacity: 0.92;
+            background: #1d4ed8;
         }
 
         nav a.nav-active {
-            color: #503321;
+            color: #123ba5;
             font-weight: 700;
-            border-bottom: 2px solid #503321;
+            border-bottom: 2px solid #123ba5;
             padding-bottom: 4px;
         }
 
         .breadcrumb {
             padding: 30px 0;
             font-size: 13px;
-            color: #927c6b;
+            color: #64748b;
         }
 
         .breadcrumb a:hover {
-            color: #503321;
+            color: #123ba5;
         }
 
         .detail-card {
@@ -127,20 +128,21 @@
             gap: 45px;
             background: white;
             padding: 35px;
-            border: 1px solid #eadfd3;
+            border: 1px solid #e2e8f0;
             border-radius: 20px;
             margin-bottom: 24px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
         }
 
         .product-image {
-            background: #eee3d7;
+            background: #eff6ff;
             min-height: 400px;
             border-radius: 15px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #98745b;
+            color: #64748b;
         }
 
         .product-image img {
@@ -155,7 +157,7 @@
         }
 
         .category {
-            color: #98745b;
+            color: #2563eb;
             font-size: 12px;
             font-weight: 600;
             letter-spacing: 1px;
@@ -167,18 +169,19 @@
             font-size: 30px;
             line-height: 1.4;
             margin-bottom: 20px;
+            color: #172554;
         }
 
         .price {
             font-size: 30px;
             font-weight: 700;
-            color: #503321;
+            color: #123ba5;
             margin-bottom: 25px;
         }
 
         .info-list {
-            border-top: 1px solid #eadfd3;
-            border-bottom: 1px solid #eadfd3;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
             padding: 20px 0;
             margin-bottom: 25px;
         }
@@ -196,28 +199,29 @@
         }
 
         .info-label {
-            color: #927c6b;
+            color: #64748b;
         }
 
         .info-value {
             font-weight: 600;
             text-align: right;
+            color: #172554;
         }
 
         .description-title {
             font-size: 17px;
             margin-bottom: 12px;
+            color: #172554;
         }
 
         .description {
-            color: #806d5e;
+            color: #64748b;
             font-size: 13px;
             line-height: 1.9;
             white-space: pre-line;
             overflow-wrap: anywhere;
         }
 
-        /* TOMBOL PEMBELIAN */
         .action-buttons {
             display: flex;
             flex-wrap: wrap;
@@ -226,40 +230,54 @@
             margin-top: 30px;
         }
 
-        .buy-button {
-            display: inline-block;
-            background: #eab308;
-            color: #493629;
+        .buy-button,
+        .chat-button,
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
             padding: 13px 23px;
             border-radius: 9px;
             font-size: 13px;
             font-weight: 700;
             transition: 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .buy-button {
+            background: #123ba5;
+            color: white;
         }
 
         .buy-button:hover {
-            background: #facc15;
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .chat-button {
+            background: #0f9f9a;
+            color: white;
+        }
+
+        .chat-button:hover {
+            background: #0d8581;
             transform: translateY(-2px);
         }
 
         .back-button {
-            display: inline-block;
-            background: #503321;
-            color: white;
-            padding: 13px 23px;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 600;
-            transition: 0.2s;
+            background: #eaf0ff;
+            color: #123ba5;
         }
 
         .back-button:hover {
-            background: #704a32;
+            background: #dbeafe;
         }
 
         .owner-message {
             font-size: 13px;
-            color: #806d5e;
+            color: #64748b;
             font-weight: 600;
         }
 
@@ -267,14 +285,16 @@
         .seller-card {
             background: white;
             padding: 28px 35px;
-            border: 1px solid #eadfd3;
+            border: 1px solid #e2e8f0;
             border-radius: 20px;
             margin-bottom: 70px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
         }
 
         .seller-card h3 {
             font-size: 18px;
             margin-bottom: 18px;
+            color: #172554;
         }
 
         .seller-profile {
@@ -289,8 +309,8 @@
             border-radius: 50%;
             overflow: hidden;
             flex-shrink: 0;
-            background: #eee3d7;
-            color: #503321;
+            background: #eff6ff;
+            color: #123ba5;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -307,11 +327,12 @@
         .seller-name {
             font-weight: 700;
             font-size: 16px;
+            color: #172554;
         }
 
         .seller-meta {
             font-size: 12px;
-            color: #927c6b;
+            color: #64748b;
             margin-top: 2px;
         }
 
@@ -326,12 +347,12 @@
         .seller-note {
             margin-top: 8px;
             font-size: 12px;
-            color: #927c6b;
+            color: #64748b;
         }
 
         footer {
-            background: #301b11;
-            color: #e9d7c3;
+            background: #102b70;
+            color: #e2eaff;
             padding: 30px 20px;
             text-align: center;
             font-size: 12px;
@@ -370,6 +391,11 @@
             nav {
                 gap: 15px;
                 font-size: 12px;
+                flex-wrap: wrap;
+            }
+
+            .action-buttons > a {
+                flex: 1 1 100%;
             }
         }
     </style>
@@ -386,14 +412,12 @@
     <div class="container navbar">
 
         <a href="/" class="logo">
-
             <div class="logo-icon">S</div>
 
             <div class="logo-text">
                 <strong>SEKENOVA</strong>
                 <small>Every item deserves a second story</small>
             </div>
-
         </a>
 
         <nav>
@@ -429,26 +453,20 @@
 
     <section class="detail-card">
 
-        {{-- FOTO PRODUK --}}
         <div class="product-image">
 
             @if ($product->imageUrl())
-
                 <img
                     src="{{ $product->imageUrl() }}"
                     alt="{{ $product->name }}"
                     onerror="this.style.display='none'; this.parentElement.innerHTML='<span>Foto belum tersedia</span>';"
                 >
-
             @else
-
                 <span>Foto belum tersedia</span>
-
             @endif
 
         </div>
 
-        {{-- INFORMASI PRODUK --}}
         <div class="product-info">
 
             <div class="category">
@@ -504,30 +522,33 @@
                 {{ $product->description }}
             </p>
 
-            {{-- TOMBOL PEMBELIAN DAN KEMBALI --}}
             <div class="action-buttons">
 
                 @auth
 
-                    @if (
-                        auth()->user()->hasRole('user') &&
-                        (int) auth()->id() !== (int) $product->user_id &&
-                        $product->status === 'approved' &&
-                        $product->stock > 0
-                    )
+                    @if (auth()->user()->hasAnyRole(['user', 'penjual']))
 
-                        <a href="{{ route('user.checkout', $product) }}"
-                           class="buy-button">
-                            🛒 Beli Sekarang
-                        </a>
+                        @if ((int) auth()->id() !== (int) $product->user_id)
 
-                    @elseif (
-                        (int) auth()->id() === (int) $product->user_id
-                    )
+                            @if ($product->status === 'approved' && $product->stock > 0)
+                                <a href="{{ route('user.checkout', $product) }}"
+                                   class="buy-button">
+                                    🛒 Beli Sekarang
+                                </a>
+                            @endif
 
-                        <p class="owner-message">
-                            Ini adalah produk milikmu sendiri.
-                        </p>
+                            <a href="{{ route('user.chat.start', $product) }}"
+                               class="chat-button">
+                                💬 Chat Penjual
+                            </a>
+
+                        @else
+
+                            <p class="owner-message">
+                                Ini adalah produk milikmu sendiri.
+                            </p>
+
+                        @endif
 
                     @endif
 
@@ -536,6 +557,11 @@
                     <a href="{{ route('login') }}"
                        class="buy-button">
                         🛒 Masuk untuk Membeli
+                    </a>
+
+                    <a href="{{ route('login') }}"
+                       class="chat-button">
+                        💬 Masuk untuk Chat
                     </a>
 
                 @endauth
@@ -610,7 +636,12 @@
             attribution: '&copy; OpenStreetMap'
         }).addTo(map);
 
-        L.circle(pos, { radius: 800, color: '#503321', fillColor: '#eab308', fillOpacity: 0.25 }).addTo(map);
+        L.circle(pos, {
+            radius: 800,
+            color: '#123ba5',
+            fillColor: '#60a5fa',
+            fillOpacity: 0.25
+        }).addTo(map);
     });
     </script>
 @endif
