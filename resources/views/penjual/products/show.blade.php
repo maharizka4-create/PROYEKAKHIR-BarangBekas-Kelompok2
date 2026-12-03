@@ -30,7 +30,7 @@
                 </div>
             @endif
 
-            <div class="bg-white rounded-3xl border border-coklat-100 shadow-sm p-6 sm:p-8">
+            <div class="bg-white rounded-3xl border border-blue-100 shadow-sm p-6 sm:p-8">
                 <div class="flex flex-col sm:flex-row gap-6">
                     @if ($product->imageUrl())
                         <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}"
@@ -39,47 +39,47 @@
 
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-start justify-between gap-2">
-                            <h3 class="text-xl font-bold text-coklat-950">{{ $product->name }}</h3>
+                            <h3 class="text-xl font-bold text-blue-950">{{ $product->name }}</h3>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ring-1 ring-inset {{ $kelas }}">
                                 {{ $terjual ? 'Terjual' : $label }}
                             </span>
                         </div>
 
-                        <p class="text-xl font-bold text-coklat-800 mt-2">
+                        <p class="text-xl font-bold text-blue-800 mt-2">
                             Rp{{ number_format($product->price ?? 0, 0, ',', '.') }}
                         </p>
 
                         <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                             <div>
-                                <dt class="text-coklat-600">Kategori</dt>
-                                <dd class="font-semibold text-coklat-950">{{ $product->category ?: '-' }}</dd>
+                                <dt class="text-blue-600">Kategori</dt>
+                                <dd class="font-semibold text-blue-950">{{ $product->category ?: '-' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-coklat-600">Kondisi</dt>
-                                <dd class="font-semibold text-coklat-950">
+                                <dt class="text-blue-600">Kondisi</dt>
+                                <dd class="font-semibold text-blue-950">
                                     {{ $product->condition ? str_replace('_', ' ', ucfirst($product->condition)) : '-' }}
                                 </dd>
                             </div>
                             <div>
-                                <dt class="text-coklat-600">Stok</dt>
-                                <dd class="font-semibold text-coklat-950">{{ $product->stock ?? 0 }}</dd>
+                                <dt class="text-blue-600">Stok</dt>
+                                <dd class="font-semibold text-blue-950">{{ $product->stock ?? 0 }}</dd>
                             </div>
                         </dl>
                     </div>
                 </div>
 
-                <div class="mt-6 pt-6 border-t border-coklat-100">
-                    <p class="text-sm text-coklat-600">Deskripsi</p>
-                    <p class="text-coklat-950 mt-1 whitespace-pre-line">{{ $product->description ?: '-' }}</p>
+                <div class="mt-6 pt-6 border-t border-blue-100">
+                    <p class="text-sm text-blue-600">Deskripsi</p>
+                    <p class="text-blue-950 mt-1 whitespace-pre-line">{{ $product->description ?: '-' }}</p>
                 </div>
 
-                <div class="mt-6 flex flex-wrap items-center gap-4">
                     <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.edit' : 'penjual.products.edit', $product) }}"
-                       class="bg-coklat-800 hover:bg-coklat-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">
-                        Edit barang
+                    class="inline-flex items-center justify-center bg-blue-800 hover:bg-blue-950 text-blue px-5 py-2.5 rounded-xl text-sm font-bold transition">
+                        Edit Barang
                     </a>
+
                     <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.index' : 'penjual.products.index') }}"
-                       class="text-sm font-semibold text-coklat-700 hover:text-coklat-900">
+                       class="text-sm font-semibold text-black-800 hover:text-black-950">
                         Kembali ke daftar barang
                     </a>
                 </div>
