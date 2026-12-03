@@ -189,7 +189,7 @@ Route::middleware(['auth'])->group(function () {
             Route::resource(
                 'products',
                 AdminProductController::class
-            )->only(['index', 'show']);
+            )->only(['index', 'show', 'destroy']);
 
             // LAPORAN WEBSITE
             Route::get('/laporan', [
