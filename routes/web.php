@@ -19,7 +19,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\OrderController;
-
+use App\Http\Controllers\PromosiController;
 // ======================================================
 // CONTROLLER PENJUAL
 // ======================================================
@@ -103,6 +103,14 @@ Route::get('/katalog', [
 Route::get('/katalog/{product}', [
     CatalogController::class, 'show'
 ])->name('catalog.show');
+
+// ======================================================
+// HALAMAN PROMOSI
+// ======================================================
+
+Route::get('/promosi', [
+    PromosiController::class, 'index'
+])->name('promosi');
 
 // ======================================================
 // SEMUA HALAMAN YANG MEMBUTUHKAN LOGIN
