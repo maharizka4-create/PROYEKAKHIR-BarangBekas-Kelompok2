@@ -386,89 +386,7 @@
 
     {{-- NAVBAR --}}
 
-    @include('layouts.navigation', ['showUserSidebarToggle' => true])
-
-    {{-- OVERLAY --}}
-    <div id="sidebarOverlay"
-        onclick="toggleUserSidebar(false)"
-        class="fixed inset-0 z-40 hidden bg-black/40">
-    </div>
-
-    {{-- SIDEBAR AKTIVITAS MARKETPLACE --}}
-    <aside id="userSidebar"
-        class="fixed top-0 left-0 z-50 h-screen w-72
-                bg-white shadow-2xl
-                -translate-x-full transform
-                transition-transform duration-300 ease-in-out
-                overflow-y-auto"
-        style="height: 100vh; min-height: 100vh; bottom: 0; background-color: #ffffff;">
-
-        <div class="flex items-center justify-between
-                    px-6 py-6 border-b border-blue-100">
-
-            <div>
-                <h2 class="text-lg font-extrabold text-blue-950">
-                    Aktivitas Marketplace
-                </h2>
-                <p class="text-xs text-slate-500 mt-1">
-                    Kelola aktivitas akunmu
-                </p>
-            </div>
-
-            <button type="button"
-                    onclick="toggleUserSidebar(false)"
-                    aria-label="Tutup menu"
-                    class="p-2 rounded-lg text-blue-800
-                        hover:bg-blue-100">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-            </button>
-        </div>
-
-        <nav class="px-4 py-5 space-y-2">
-
-            <a href="{{ route('catalog.index') }}"
-            class="flex items-center gap-3 p-3 rounded-xl
-                    text-blue-900 font-semibold hover:bg-blue-100 transition">
-                🛍️ Belanja Barang
-            </a>
-
-            <a href="{{ route('user.orders.index') }}"
-            class="flex items-center gap-3 p-3 rounded-xl
-                    text-blue-900 font-semibold hover:bg-blue-100 transition">
-                📦 Pembelian Saya
-            </a>
-
-            <a href="{{ route('user.iklan.index') }}"
-            class="flex items-center gap-3 p-3 rounded-xl
-                    text-blue-900 font-semibold hover:bg-blue-100 transition">
-                📢 Iklan Saya
-            </a>
-
-            <a href="{{ route('user.products.create') }}"
-            class="flex items-center gap-3 p-3 rounded-xl
-                    text-blue-900 font-semibold hover:bg-blue-100 transition">
-                ➕ Jual Barang
-            </a>
-
-            <a href="{{ route('user.products.index') }}"
-            class="flex items-center gap-3 p-3 rounded-xl
-                    text-blue-900 font-semibold hover:bg-blue-100 transition">
-                📦 Barang Saya
-            </a>
-
-            <a href="{{ route('user.sales.orders.index') }}"
-            class="flex items-center gap-3 p-3 rounded-xl
-                    text-blue-900 font-semibold hover:bg-blue-100 transition">
-                🚚 Pesanan Masuk
-            </a>
-
-        </nav>
-    </aside>
-
+    @include('layouts.navigation')
 
     <main>
 
@@ -1178,31 +1096,6 @@
         </div>
 
     </footer>
-
-    <script>
-        function toggleUserSidebar(forceOpen = null) {
-            const sidebar = document.getElementById('userSidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            const toggle = document.getElementById('sidebarToggle');
-
-            if (!sidebar || !overlay) return;
-
-            const isOpen = !sidebar.classList.contains('-translate-x-full');
-            const shouldOpen = forceOpen === null ? !isOpen : forceOpen;
-
-            sidebar.classList.toggle('-translate-x-full', !shouldOpen);
-            overlay.classList.toggle('hidden', !shouldOpen);
-
-            toggle?.setAttribute('aria-expanded', String(shouldOpen));
-            document.body.style.overflow = shouldOpen ? 'hidden' : '';
-        }
-
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                toggleUserSidebar(false);
-            }
-        });
-    </script>
 
 </body>
 </html> 

@@ -13,16 +13,20 @@
 
         @include('penjual.products.form')
 
-        <div class="mt-6 flex gap-3">
-            <button type="submit"
-                    class="px-5 py-3 rounded-lg bg-blue-700 text-white font-semibold">
-                Simpan Barang
-            </button>
+        <div class="mt-8 flex flex-col-reverse gap-3 border-t border-blue-100 pt-6 sm:flex-row sm:justify-end">
 
             <a href="{{ route(request()->routeIs('user.products.*') ? 'user.products.index' : 'penjual.products.index') }}"
-            class="px-5 py-3 rounded-lg bg-gray-200">
+            style="background-color: #DC2626 !important; color: white !important;"
+            class="rounded-xl px-7 py-3 text-center text-sm font-bold shadow-md hover:opacity-90">
                 Batal
             </a>
+
+            <button type="submit"
+                    style="background-color: #0B1F4A !important; color: white !important;"
+                    class="rounded-xl px-7 py-3 text-sm font-extrabold shadow-md hover:opacity-90">
+                Simpan Barang →
+            </button>
+
         </div>
     </form>
 </div>

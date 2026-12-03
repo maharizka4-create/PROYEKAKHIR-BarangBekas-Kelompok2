@@ -1,10 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Katalog Barang - SEKENOVA</title>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +19,16 @@
         }
 
         body {
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Poppins', sans-serif !important;
+            font-size: 16px;
             background: #f1f5ff;
             color: #172554;
+        }
+
+        /* Samakan font pada seluruh konten katalog tanpa mengubah navbar/sidebar */
+        .page-content,
+        .page-content * {
+            font-family: 'Poppins', sans-serif !important;
         }
 
         a {
@@ -29,168 +37,12 @@
         }
 
         button, input, select {
-            font-family: inherit;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 255px;
-            height: 100vh;
-            background: linear-gradient(180deg, #102b65, #1e40af 65%, #2563eb);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            padding: 28px 18px 22px;
-            z-index: 1000;
-            box-shadow: 8px 0 30px rgba(30, 64, 175, 0.12);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 10px 30px;
-            border-bottom: 1px solid rgba(255,255,255,.15);
-        }
-
-        .logo-icon {
-            width: 45px;
-            height: 45px;
-            border-radius: 13px;
-            background: white;
-            color: #1e40af;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 23px;
-            font-weight: 800;
-            box-shadow: 0 5px 15px rgba(0,0,0,.12);
-        }
-
-        .logo-text strong {
-            display: block;
-            font-size: 19px;
-            letter-spacing: 2px;
-        }
-
-        .logo-text small {
-            display: block;
-            color: #bfdbfe;
-            font-size: 9px;
-            margin-top: 2px;
-        }
-
-        .menu-label {
-            color: #bfdbfe;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            padding: 30px 12px 13px;
-        }
-
-        .sidebar-menu {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .sidebar-menu a {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding: 13px 15px;
-            border-radius: 12px;
-            color: #dbeafe;
-            font-size: 13px;
-            font-weight: 500;
-            transition: .25s;
-        }
-
-        .sidebar-menu a:hover {
-            background: rgba(255,255,255,.13);
-            color: white;
-            transform: translateX(3px);
-        }
-
-        .sidebar-menu a.active {
-            background: white;
-            color: #1e40af;
-            font-weight: 700;
-            box-shadow: 0 5px 15px rgba(0,0,0,.10);
-        }
-
-        .menu-icon {
-            width: 23px;
-            text-align: center;
-            font-size: 17px;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-            border-top: 1px solid rgba(255,255,255,.15);
-            padding-top: 18px;
-        }
-
-        .profile-card {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 12px;
-            background: rgba(255,255,255,.12);
-            border-radius: 13px;
-        }
-
-        .profile-avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: white;
-            color: #1e40af;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: 700;
-            font-size: 16px;
-        }
-
-        .profile-info {
-            min-width: 0;
-        }
-
-        .profile-info strong {
-            display: block;
-            font-size: 12px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .profile-info small {
-            color: #bfdbfe;
-            font-size: 10px;
-        }
-
-        .profile-link {
-            display: block;
-            text-align: center;
-            margin-top: 12px;
-            padding: 10px;
-            border-radius: 9px;
-            background: rgba(255,255,255,.12);
-            color: white;
-            font-size: 12px;
-        }
-
-        .profile-link:hover {
-            background: rgba(255,255,255,.22);
+            font-family: 'Poppins', sans-serif !important;
         }
 
         /* KONTEN UTAMA */
         .page-content {
-            margin-left: 255px;
+            margin-left: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -271,7 +123,8 @@
 
         .hero h1 {
             font-size: 32px;
-            line-height: 1.35;
+            font-weight: 800;
+            line-height: 1.25;
             max-width: 650px;
             margin-bottom: 12px;
             position: relative;
@@ -309,6 +162,7 @@
 
         .filter-box h2 {
             font-size: 19px;
+            font-weight: 700;
             margin-bottom: 7px;
             color: #172554;
         }
@@ -379,6 +233,7 @@
 
         .section-title h2 {
             font-size: 22px;
+            font-weight: 700;
             color: #172554;
         }
 
@@ -468,6 +323,7 @@
         .product-info h3 {
             color: #172554;
             font-size: 15px;
+            font-weight: 600;
             margin: 9px 0;
             line-height: 1.5;
             min-height: 45px;
@@ -521,25 +377,78 @@
         /* PAGINATION */
         .pagination {
             margin-top: 30px;
+            margin-bottom: 45px;
+            padding-bottom: 5px;
         }
 
         .pagination nav {
             display: flex;
             justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
         }
 
-        .pagination svg {
-            width: 18px;
+        .pagination nav a,
+        .pagination nav span {
+            min-width: 38px;
+            min-height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #ffffff !important;
+            color: #1e40af !important;
+            border: 1px solid #dbeafe !important;
+            box-shadow: none !important;
         }
 
-        .pagination span,
-        .pagination a {
-            font-size: 12px;
+        .pagination nav a:hover {
+            background: #eff6ff !important;
+            color: #173fae !important;
+            border-color: #93c5fd !important;
         }
 
-        .pagination a,
-        .pagination span {
-            color: #1e40af;
+        .pagination nav [aria-current="page"] span {
+            background: #173fae !important;
+            color: #ffffff !important;
+            border-color: #173fae !important;
+        }
+
+        .pagination nav [aria-disabled="true"] span {
+            background: #f8fafc !important;
+            color: #94a3b8 !important;
+        }
+        
+        /* Pagination: samakan dengan tema biru SEKENOVA */
+        .pagination nav a,
+        .pagination nav span {
+            background: #ffffff !important;
+            color: #1e40af !important;
+            border: 1px solid #dbeafe !important;
+            box-shadow: none !important;
+        }
+
+        .pagination nav a:hover {
+            background: #eff6ff !important;
+            color: #173fae !important;
+            border-color: #93c5fd !important;
+        }
+
+        .pagination nav [aria-current="page"] span {
+            background: #173fae !important;
+            color: #ffffff !important;
+            border-color: #173fae !important;
+        }
+
+        .pagination nav [aria-disabled="true"] span {
+            background: #f8fafc !important;
+            color: #94a3b8 !important;
+            border-color: #e2e8f0 !important;
+            cursor: not-allowed;
+        }
+
+        .pagination nav svg {
+            color: currentColor;
         }
 
         /* FOOTER */
@@ -759,95 +668,13 @@
 
 <body>
 
-{{-- SIDEBAR --}}
-<aside class="sidebar">
+    {{-- NAVBAR DAN SIDEBAR GLOBAL SEKENOVA --}}
+    @include('layouts.navigation')
 
-    <a href="{{ route('home') }}" class="brand">
-        <div class="logo-icon">S</div>
-        <div class="logo-text">
-            <strong>SEKENOVA</strong>
-            <small>Every item deserves a second story</small>
-        </div>
-    </a>
+    {{-- KONTEN --}}
+    <div class="page-content">
 
-    <div class="menu-label">MENU UTAMA</div>
-
-    <nav class="sidebar-menu">
-        <a href="{{ route('home') }}">
-            <span class="menu-icon">⌂</span>
-            <span>Home</span>
-        </a>
-
-        <a href="{{ route('catalog.index') }}" class="active">
-            <span class="menu-icon">▦</span>
-            <span>Katalog Barang</span>
-        </a>
-
-        @auth
-            @if (auth()->user()->hasAnyRole(['user', 'penjual']))
-                <a href="{{ route('user.dashboard') }}">
-                    <span class="menu-icon">🛍</span>
-                    <span>Beli Barang</span>
-                </a>
-
-                <a href="{{ route('user.jual') }}">
-                    <span class="menu-icon">＋</span>
-                    <span>Jual Barang</span>
-                </a>
-            @else
-                <a href="{{ route('dashboard') }}">
-                    <span class="menu-icon">▣</span>
-                    <span>Dashboard</span>
-                </a>
-            @endif
-        @else
-            <a href="{{ route('login') }}">
-                <span class="menu-icon">↪</span>
-                <span>Masuk</span>
-            </a>
-
-            <a href="{{ route('register') }}">
-                <span class="menu-icon">＋</span>
-                <span>Daftar Akun</span>
-            </a>
-        @endauth
-    </nav>
-
-    @auth
-        <div class="sidebar-bottom">
-            <div class="profile-card">
-                <div class="profile-avatar">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </div>
-
-                <div class="profile-info">
-                    <strong>{{ auth()->user()->name }}</strong>
-                    <small>Akun SEKENOVA</small>
-                </div>
-            </div>
-
-            <a href="{{ route('profile.edit') }}" class="profile-link">
-                ⚙ Pengaturan Profil
-            </a>
-        </div>
-    @endauth
-
-</aside>
-
-{{-- KONTEN --}}
-<div class="page-content">
-
-    <div class="topbar">
-        <div>
-            <h2>Katalog Barang</h2>
-            <p>Temukan barang berkualitas dengan harga terbaik</p>
-        </div>
-
-        <div class="topbar-badge">
-            ✦ Marketplace SEKENOVA
-        </div>
-    </div>
-
+            
     {{-- HERO --}}
     <section class="hero">
         <div class="container">
