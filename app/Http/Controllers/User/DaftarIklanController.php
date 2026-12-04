@@ -9,6 +9,7 @@ use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class DaftarIklanController extends Controller
@@ -23,7 +24,11 @@ class DaftarIklanController extends Controller
             ->orderByDesc('created_at')
             ->paginate(10);
 
-        return view('user.iklan-saya', compact('ads'));
+        $qris = Storage::disk('public')->exists('pengaturan/qris.png')
+            ? asset('storage/pengaturan/qris.png')
+            : null;
+
+        return view('user.iklan-saya', compact('ads', 'qris'));
     }
 
     // ==========================================
@@ -82,7 +87,6 @@ class DaftarIklanController extends Controller
         ]);
 
         $result = DB::transaction(function () use ($request, $validated) {
-
             $product = Product::query()
                 ->where('id', $validated['product_id'])
                 ->where('user_id', $request->user()->id)
@@ -131,61 +135,71 @@ class DaftarIklanController extends Controller
         if (!$result) {
             return back()
                 ->withInput()
-                ->with(
-                    'error',
-                    'Barang ini masih memiliki pengajuan atau iklan aktif.'
-                );
+                ->with('error', 'Barang ini masih memiliki pengajuan atau iklan aktif.');
         }
 
         return redirect()
             ->route('user.iklan.index')
-            ->with(
-                'success',
-                'Pengajuan berhasil! Silakan lakukan simulasi pembayaran.'
-            );
+            ->with('success', 'Pengajuan iklan berhasil. Silakan lakukan pembayaran menggunakan QRIS.');
     }
 
     // ==========================================
-    // SIMULASI PEMBAYARAN USER
+    // UPLOAD / UPLOAD ULANG BUKTI PEMBAYARAN QRIS
     // ==========================================
     public function reportTransfer(
         Request $request,
         Ad $ad
     ): RedirectResponse {
-
-        // User hanya boleh memproses iklan miliknya.
         abort_unless(
             (int) $ad->user_id === (int) $request->user()->id,
             403
         );
 
-        $result = DB::transaction(function () use ($ad, $request) {
+        $validated = $request->validate([
+            'bukti_pembayaran' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+            'transfer_sender_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+        ]);
 
+        $result = DB::transaction(function () use ($ad, $request, $validated) {
             $lockedAd = Ad::query()
                 ->where('id', $ad->id)
                 ->where('user_id', $request->user()->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Hanya pengajuan yang belum dibayar
-            // dan belum disimulasikan yang boleh diproses.
+            // Bisa upload pertama kali atau upload ulang setelah ditolak.
             if (
                 $lockedAd->status !== Ad::MENUNGGU_PEMBAYARAN ||
-                $lockedAd->payment_status !== Ad::PEMBAYARAN_MENUNGGU ||
+                !in_array($lockedAd->payment_status, [
+                    Ad::PEMBAYARAN_MENUNGGU,
+                    Ad::PEMBAYARAN_DITOLAK,
+                ], true) ||
                 $lockedAd->transfer_reported_at !== null
             ) {
                 return false;
             }
 
-            // Catat bahwa User sudah melakukan simulasi.
-            // Status lunas tetap ditentukan oleh Admin 2.
+            $path = $request->file('bukti_pembayaran')
+                ->store('ads/bukti-pembayaran', 'public');
+
             DB::table('ads')
                 ->where('id', $lockedAd->id)
                 ->update([
+                    'bukti_pembayaran' => $path,
+                    'payment_status' => Ad::PEMBAYARAN_MENUNGGU,
                     'transfer_reported_at' => now(),
-                    'transfer_sender_name' => 'SIMULASI USER #' . $request->user()->id,
-                    'transfer_method' => 'simulasi',
-                    'transfer_reference' => 'SIM-' . str_pad(
+                    'transfer_sender_name' => $validated['transfer_sender_name'],
+                    'transfer_method' => 'qris',
+                    'transfer_reference' => 'QRIS-AD-' . str_pad(
                         (string) $lockedAd->id,
                         6,
                         '0',
@@ -200,17 +214,11 @@ class DaftarIklanController extends Controller
         if (!$result) {
             return redirect()
                 ->route('user.iklan.index')
-                ->with(
-                    'error',
-                    'Simulasi sudah dilakukan atau status iklan telah berubah.'
-                );
+                ->with('error', 'Bukti pembayaran sudah dikirim atau status iklan telah berubah.');
         }
 
         return redirect()
             ->route('user.iklan.index')
-            ->with(
-                'success',
-                'Simulasi pembayaran berhasil dikirim! Menunggu verifikasi Admin 2.'
-            );
+            ->with('success', 'Bukti pembayaran QRIS berhasil dikirim. Menunggu verifikasi Admin Keuangan.');
     }
 }

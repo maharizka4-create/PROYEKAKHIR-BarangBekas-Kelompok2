@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -25,11 +26,15 @@
             <p class="text-slate-600 mt-3">
                 Pilih barang milikmu yang akan dipromosikan.
             </p>
+
+            {{-- INFORMASI AKUN SEMENTARA UNTUK PEMERIKSAAN --}}
+            <p class="text-sm text-red-600 mt-2">
+                Debug akun: {{ auth()->id() }} - {{ auth()->user()->email }}
+            </p>
         </div>
 
         {{-- PAKET PILIHAN --}}
-        <div class="bg-white border border-blue-200 rounded-2xl
-                    shadow-sm p-6 mb-6">
+        <div class="bg-white border border-blue-200 rounded-2xl shadow-sm p-6 mb-6">
 
             <p class="text-sm text-slate-500">
                 Paket yang Dipilih
@@ -48,41 +53,34 @@
             </p>
         </div>
 
+        {{-- NOTIFIKASI --}}
         @if(session('error'))
-            <div class="bg-red-50 border border-red-200
-                        rounded-xl p-4 text-red-700 mb-5">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-red-700 mb-5">
                 {{ session('error') }}
             </div>
         @endif
 
         @if($errors->any())
-            <div class="bg-red-50 border border-red-200
-                        rounded-xl p-4 text-red-700 mb-5">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-red-700 mb-5">
                 {{ $errors->first() }}
             </div>
         @endif
 
         {{-- PILIH PRODUK --}}
-        <div class="bg-white border border-blue-200
-                    rounded-2xl shadow-sm p-6">
+        <div class="bg-white border border-blue-200 rounded-2xl shadow-sm p-6">
 
             <h2 class="text-xl font-bold text-blue-950 mb-2">
                 Pilih Barang untuk Dipromosikan
             </h2>
 
             <p class="text-sm text-slate-500 mb-6">
-                Hanya barang yang sudah disetujui Admin 1
-                dan memiliki stok yang dapat dipilih.
+                Hanya barang yang sudah disetujui Admin 1 dan memiliki stok yang dapat dipilih.
             </p>
 
-            <form method="POST"
-                  action="{{ route('user.iklan.store') }}">
-
+            <form method="POST" action="{{ route('user.iklan.store') }}">
                 @csrf
 
-                <input type="hidden"
-                       name="ad_package_id"
-                       value="{{ $package->id }}">
+                <input type="hidden" name="ad_package_id" value="{{ $package->id }}">
 
                 <div class="space-y-3">
 
@@ -95,20 +93,18 @@
                             );
                         @endphp
 
-                        <label class="flex items-center justify-between
-                                      gap-4 border border-blue-100
-                                      rounded-xl p-4
-                                      {{ $blocked
-                                          ? 'bg-slate-50 opacity-70'
-                                          : 'hover:border-blue-400 cursor-pointer' }}">
+                        <label class="flex items-center justify-between gap-4 border border-blue-100 rounded-xl p-4
+                            {{ $blocked ? 'bg-slate-50 opacity-70' : 'hover:border-blue-400 cursor-pointer' }}">
 
                             <div class="flex items-center gap-4 min-w-0">
 
-                                <input type="radio"
-                                       name="product_id"
-                                       value="{{ $product->id }}"
-                                       class="w-5 h-5 accent-blue-700"
-                                       {{ $blocked ? 'disabled' : 'required' }}>
+                                <input
+                                    type="radio"
+                                    name="product_id"
+                                    value="{{ $product->id }}"
+                                    class="w-5 h-5 accent-blue-700"
+                                    {{ $blocked ? 'disabled' : 'required' }}
+                                >
 
                                 <div class="min-w-0">
                                     <p class="font-bold text-blue-950">
@@ -129,9 +125,7 @@
 
                             </div>
 
-                            <span class="text-xs font-semibold whitespace-nowrap
-                                         text-green-700 bg-green-50
-                                         px-3 py-1 rounded-full">
+                            <span class="text-xs font-semibold whitespace-nowrap text-green-700 bg-green-50 px-3 py-1 rounded-full">
                                 Disetujui
                             </span>
 
@@ -145,8 +139,7 @@
                             </p>
 
                             <p class="text-sm text-slate-500 mt-2">
-                                Tambahkan barang terlebih dahulu dan
-                                tunggu persetujuan Admin 1.
+                                Tambahkan barang terlebih dahulu dan tunggu persetujuan Admin 1.
                             </p>
                         </div>
 
@@ -161,21 +154,17 @@
                         Pembayaran harus dikonfirmasi Admin Keuangan terlebih dahulu.
                     </p>
 
-                    <button type="submit"
-                            @if($products->isEmpty() ||
-                                $products->every(fn ($product) =>
-                                    in_array($product->id, $blockedProductIds)))
-                                disabled
-                            @endif
-                            class="w-full rounded-xl px-6 py-3
-                                   bg-blue-700 text-white
-                                   font-bold hover:bg-blue-800
-                                   disabled:opacity-50
-                                   disabled:cursor-not-allowed">
+                    <button
+                        type="submit"
+                        @if($products->isEmpty() || $products->every(fn ($product) => in_array($product->id, $blockedProductIds)))
+                            disabled
+                        @endif
+                        class="w-full rounded-xl px-6 py-3 bg-blue-700 text-white font-bold hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
                         Ajukan Iklan
                     </button>
-                </div>
 
+                </div>
             </form>
         </div>
 

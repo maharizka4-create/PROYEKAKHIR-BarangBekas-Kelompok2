@@ -61,7 +61,7 @@ use App\Models\Ad;
 use App\Models\Product;
 
 // ======================================================
-// HALAMAN UTAMA / BERANDA PUBLIK
+// HALAMAN UTAMA
 // ======================================================
 
 Route::get('/', function () {
@@ -122,12 +122,11 @@ Route::get('/promosi', [
 ])->name('promosi');
 
 // ======================================================
-// SEMUA HALAMAN YANG MEMBUTUHKAN LOGIN
+// SEMUA HALAMAN LOGIN
 // ======================================================
 
 Route::middleware(['auth'])->group(function () {
 
-    // DASHBOARD PENGALIH ROLE
     Route::get('/dashboard', [
         DashboardController::class, 'index'
     ])->name('dashboard');
@@ -150,7 +149,7 @@ Route::middleware(['auth'])->group(function () {
     ])->name('profile.photo.update');
 
     // ==================================================
-    // ADMIN 1 - RIKA
+    // ADMIN 1
     // ==================================================
 
     Route::middleware(['auth', 'akses.admin:admin', 'role:admin'])
@@ -162,7 +161,6 @@ Route::middleware(['auth'])->group(function () {
                 DashboardController::class, 'admin'
             ])->name('dashboard');
 
-            // KELOLA USER
             Route::get('/users', [
                 UserController::class, 'index'
             ])->name('users.index');
@@ -179,7 +177,6 @@ Route::middleware(['auth'])->group(function () {
                 UserController::class, 'destroy'
             ])->name('users.destroy');
 
-            // KELOLA KATEGORI
             Route::resource(
                 'categories',
                 CategoryController::class
@@ -198,21 +195,18 @@ Route::middleware(['auth'])->group(function () {
                 VerifikasiController::class, 'tolak'
             ])->name('verifikasi.tolak');
 
-            // DATA BARANG
             Route::resource(
                 'products',
                 AdminProductController::class
             )->only(['index', 'show', 'destroy']);
 
-            // LAPORAN WEBSITE
             Route::get('/laporan', [
                 LaporanController::class, 'index'
             ])->name('laporan.index');
-
         });
 
     // ==================================================
-    // ADMIN 2 - MAHA (KEUANGAN)
+    // ADMIN 2 - KEUANGAN
     // ==================================================
 
     Route::middleware(['auth', 'akses.admin:keuangan', 'role:admin_keuangan'])    
@@ -237,7 +231,7 @@ Route::middleware(['auth'])->group(function () {
                 PembayaranController::class, 'tolak'
             ])->name('pembayaran.tolak');
 
-            // PENGATURAN QRIS
+            // PENGATURAN QRIS IKLAN
             Route::get('/pengaturan-qris', [
                 QrisController::class, 'index'
             ])->name('qris.index');
@@ -261,6 +255,10 @@ Route::middleware(['auth'])->group(function () {
                 VerifikasiIklanController::class, 'confirm'
             ])->name('verifikasi-iklan.confirm');
 
+            Route::patch('/verifikasi-iklan/{ad}/tolak', [
+                VerifikasiIklanController::class, 'reject'
+            ])->name('verifikasi-iklan.reject');
+
             // LAPORAN IKLAN
             Route::get('/laporan-iklan', [
                 LaporanIklanController::class, 'index'
@@ -276,38 +274,31 @@ Route::middleware(['auth'])->group(function () {
         ->name('penjual.')
         ->group(function () {
 
-            // DASHBOARD PENJUAL
             Route::get('/dashboard', [
                 DashboardController::class, 'penjual'
             ])->name('dashboard');
 
-            // MANAJEMEN PRODUK
             Route::resource(
                 'products',
                 ProductController::class
             );
 
-            // PROMOSI SAYA
             Route::get('/iklan', [
                 AdController::class, 'index'
             ])->name('iklan.index');
 
-            // PILIH PAKET PROMOSI
             Route::get('/products/{product}/promosikan', [
                 AdController::class, 'create'
             ])->name('products.promosikan');
 
-            // SIMPAN PENGAJUAN PROMOSI
             Route::post('/products/{product}/promosikan', [
                 AdController::class, 'store'
             ])->name('products.promosikan.store');
 
-            // PESANAN MASUK
             Route::get('/orders', [
                 PenjualOrderController::class, 'index'
             ])->name('orders.index');
 
-            // KONFIRMASI PENGIRIMAN
             Route::patch('/orders/{order}/kirim', [
                 PenjualOrderController::class, 'kirim'
             ])->name('orders.kirim');
@@ -322,12 +313,10 @@ Route::middleware(['auth'])->group(function () {
         ->name('user.')
         ->group(function () {
 
-            // DASHBOARD JUAL
             Route::get('/jual', [
                 DashboardController::class, 'penjual'
             ])->name('jual');
 
-            // DASHBOARD USER
             Route::get('/dashboard', [
                 DashboardController::class, 'user'
             ])->name('dashboard');
@@ -346,17 +335,14 @@ Route::middleware(['auth'])->group(function () {
                 OrderController::class, 'index'
             ])->name('orders.index');
 
-            // AJUKAN PEMBAYARAN
             Route::patch('/pesanan/{order}/ajukan-pembayaran', [
                 OrderController::class, 'ajukanPembayaran'
             ])->name('orders.ajukan-pembayaran');
 
-            // KONFIRMASI BARANG DITERIMA
             Route::patch('/pesanan/{order}/diterima', [
                 OrderController::class, 'konfirmasiDiterima'
             ])->name('orders.diterima');
 
-            // KELOLA BARANG USER
             Route::resource(
                 'products',
                 ProductController::class
@@ -376,22 +362,19 @@ Route::middleware(['auth'])->group(function () {
                 DaftarIklanController::class, 'index'
             ])->name('iklan.index');
 
-            // DAFTAR IKLAN
             Route::get('/daftar-iklan', [
                 DaftarIklanController::class, 'create'
             ])->name('iklan.create');
 
-            // PROSES PENGAJUAN IKLAN
             Route::post('/daftar-iklan', [
                 DaftarIklanController::class, 'store'
             ])->name('iklan.store');
 
-            // LAPOR TRANSFER IKLAN
             Route::post('/iklan-saya/{ad}/lapor-transfer', [
                 DaftarIklanController::class, 'reportTransfer'
             ])->name('iklan.report-transfer');
 
-            // FITUR CHAT
+            // CHAT
             Route::get('/chat', [
                 ChatController::class, 'index'
             ])->name('chat.index');

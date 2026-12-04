@@ -11,8 +11,7 @@
                 Pengaturan QRIS
             </h1>
             <p class="mt-1 text-sm text-slate-500">
-                Kelola gambar QRIS resmi untuk pembayaran pembeli SEKENOVA.
-            </p>
+                Kelola gambar QRIS resmi untuk pembayaran iklan penjual SEKENOVA.            </p>
         </div>
 
         @if(session('success'))
@@ -32,7 +31,7 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
             <h2 class="mb-2 text-lg font-semibold text-slate-800">
-                QRIS Pembayaran
+                QRIS Pembayaran Iklan
             </h2>
 
             <p class="mb-5 text-sm text-slate-500">
@@ -48,7 +47,7 @@
 
                     <img
                         src="{{ $qris }}"
-                        alt="QRIS resmi SEKENOVA"
+                        alt="QRIS pembayaran iklan SEKENOVA"
                         class="mx-auto max-h-80 rounded-xl object-contain"
                     >
                 </div>
