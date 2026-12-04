@@ -11,8 +11,8 @@ Project ini dibuat untuk UAS mata kuliah Pemrograman Berbasis Web Lanjut (PBWL).
 | Nama | NIM | Bagian |
 |------|-----|--------|
 | Rika Trismawati | 250441100056 | Admin Web |
-| Juliansah Khoirul Umam | 250441100012 | Admin Keuangan |
-| Maha | 250441100119 | User |
+| Juliansah Khoirul Umam | 250441100012 | User |
+| Maha | 250441100119 | Admin Keuangan |
 
 ## Teknologi
 
@@ -24,12 +24,13 @@ Project ini dibuat untuk UAS mata kuliah Pemrograman Berbasis Web Lanjut (PBWL).
 
 ## Fitur Admin
 
-- Dashboard statistik (data diambil dari REST API)
+- Dashboard statistik 
 - CRUD Kategori
-- Verifikasi barang (setujui atau tolak dengan alasan)
-- Daftar barang dan Detail (hanya lihat)
-- Laporan transaksi (filter tanggal dan status)
-- Kelola user (aktif/nonaktif dan ubah role)
+- Verifikasi barang
+- Kelola promosi Iklan
+- Daftar barang dan Detail
+- Laporan transaksi 
+- Kelola user 
 
 ## REST API
 
@@ -53,10 +54,12 @@ Project ini dibuat untuk UAS mata kuliah Pemrograman Berbasis Web Lanjut (PBWL).
 
 ## Akun Contoh (hanya lokal)
 
-Password semua akun contoh: `password`
+email: adminkeuangan@example.com
+password: password
 
-(isi email admin, penjual, dan user dari seeder)
+email: admin@example.com
+password: password
 
 ## Link Deploy
 
-(diisi setelah deploy)
+](https://sekenova.vercel.app/)
