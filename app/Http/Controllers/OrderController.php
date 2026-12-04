@@ -140,8 +140,10 @@ class OrderController extends Controller
             ],
         ]);
 
-        $path = $request->file('bukti_pembayaran')
-            ->store('bukti-pembayaran', 'supabase');
+            $path = Storage::disk('supabase')->putFile(
+            'bukti-pembayaran',
+            $request->file('bukti_pembayaran')
+        );
 
         try {
             DB::transaction(function () use ($order, $path) {
@@ -190,9 +192,9 @@ class OrderController extends Controller
                 }
 
                 if ($payment->bukti_pembayaran) {
-                Storage::disk('supabase')->delete(
-                    $payment->bukti_pembayaran
-                );
+                    Storage::disk('supabase')->delete(
+                        $payment->bukti_pembayaran
+                    );
                 }
 
                 $payment->update([
