@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
+        
         * {
             margin: 0;
             padding: 0;
@@ -426,8 +427,6 @@
 
             @auth
                 @if (auth()->user()->hasAnyRole(['user', 'penjual']))
-                    <a href="{{ route('user.dashboard') }}">Beli</a>
-                    <a href="{{ route('user.jual') }}">Jual</a>
                     <a href="{{ route('profile.edit') }}" class="nav-button">Profil</a>
                 @else
                     <a href="{{ route('dashboard') }}" class="nav-button">Dashboard</a>
@@ -442,14 +441,6 @@
 </header>
 
 <main class="container">
-
-    <div class="breadcrumb">
-        <a href="/">Beranda</a>
-        /
-        <a href="{{ route('catalog.index') }}">Katalog</a>
-        /
-        <span>{{ $product->name }}</span>
-    </div>
 
     <section class="detail-card">
 
@@ -495,14 +486,6 @@
                 </div>
 
                 <div class="info-row">
-                    <span class="info-label">Stok Tersedia</span>
-
-                    <span class="info-value">
-                        {{ $product->stock }} unit
-                    </span>
-                </div>
-
-                <div class="info-row">
                     <span class="info-label">Status Produk</span>
 
                     <span class="info-value">
@@ -525,50 +508,42 @@
             <div class="action-buttons">
 
                 @auth
+                    @if ((int) auth()->id() !== (int) $product->user_id)
 
-                    @if (auth()->user()->hasAnyRole(['user', 'penjual']))
+                    <a href="{{ route('user.checkout', $product) }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-blue-700 bg-blue-700 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-blue-800">
+                        🛒 Beli Sekarang
+                    </a>
 
-                        @if ((int) auth()->id() !== (int) $product->user_id)
+                        <a href="{{ route('user.chat.start', $product) }}"
+                          class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-teal-600 bg-teal-600 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-teal-700">
+                        💬 Chat Penjual
+                    </a>
 
-                            @if ($product->status === 'approved' && $product->stock > 0)
-                                <a href="{{ route('user.checkout', $product) }}"
-                                   class="buy-button">
-                                    🛒 Beli Sekarang
-                                </a>
-                            @endif
+                    @else
 
-                            <a href="{{ route('user.chat.start', $product) }}"
-                               class="chat-button">
-                                💬 Chat Penjual
-                            </a>
-
-                        @else
-
-                            <p class="owner-message">
-                                Ini adalah produk milikmu sendiri.
-                            </p>
-
-                        @endif
+                        <p class="owner-message">
+                            Ini adalah produk milikmu sendiri.
+                        </p>
 
                     @endif
-
                 @else
 
                     <a href="{{ route('login') }}"
-                       class="buy-button">
-                        🛒 Masuk untuk Membeli
+                    class="buy-button">
+                        🛒 Beli Sekarang
                     </a>
 
                     <a href="{{ route('login') }}"
-                       class="chat-button">
-                        💬 Masuk untuk Chat
+                    class="chat-button">
+                        💬 Hubungi Penjual
                     </a>
 
                 @endauth
 
                 <a href="{{ route('catalog.index') }}"
-                   class="back-button">
-                    ← Kembali ke Katalog
+                class="back-button">
+                    Kembali ke Katalog
                 </a>
 
             </div>
