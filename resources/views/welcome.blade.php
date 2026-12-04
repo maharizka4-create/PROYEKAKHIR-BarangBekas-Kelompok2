@@ -96,21 +96,22 @@
     @endphp
 
 
- 
-        {{-- ==========================================
-            NAVBAR SEKENOVA
-        =========================================== --}}
+    {{-- ==========================================
+         NAVBAR SEKENOVA
+    =========================================== --}}
 
-        @include('layouts.navigation')
+    @include('layouts.navigation')
 
+
+    <main>
 
         {{-- ==========================================
              HERO SECTION
         =========================================== --}}
 
-        <section class="max-w-7xl mx-auto px-6 pt-10 pb-12">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-12">
 
-            <div class="relative overflow-hidden rounded-3xl px-7 py-8 md:px-14 md:py-10" style="background: linear-gradient(120deg, #102653 0%, #123BA5 55%, #2563EB 100%);">
+            <div class="relative overflow-hidden rounded-3xl px-6 py-8 md:px-14 md:py-10" style="background: linear-gradient(120deg, #102653 0%, #123BA5 55%, #2563EB 100%);">
 
                 <div class="absolute -top-20 -right-16 w-80 h-80 rounded-full bg-blue-300/20 blur-3xl"></div>
 
@@ -149,7 +150,7 @@
 
                     </div>
 
-                    <div class="mt-8 flex flex-wrap gap-8 text-white/90">
+                    <div class="mt-8 flex flex-wrap gap-x-8 gap-y-4 text-white/90">
 
                         <div>
                             <p class="text-xl font-extrabold">Hemat</p>
@@ -179,7 +180,7 @@
              CAROUSEL PROMOSI
         =========================================== --}}
 
-        <section class="max-w-7xl mx-auto px-6 py-10">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
 
             <div class="flex items-center justify-between gap-4 mb-7">
 
@@ -212,7 +213,7 @@
                         <a href="{{ route('catalog.show', $ad->product) }}"
                            class="promo-card snap-start bg-white border border-blue-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition group">
 
-                            <div class="relative">
+                            <div class="relative overflow-hidden">
 
                                 {{-- BADGE PROMOSI: di pojok atas foto, tidak menimpa kategori --}}
                                 <span class="absolute z-10 inline-flex items-center
@@ -276,37 +277,38 @@
                         </a>
 
                     @endif
- 
-            @empty
 
-                <div
-                    class="w-full bg-white border border-dashed border-blue-300 rounded-2xl text-center"
-                    style="
-                        min-height: 180px;
-                        padding: 32px 24px;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 12px;
-                        box-sizing: border-box;
-                    "
-                >
-                    <div style="font-size: 48px; line-height: 1;">
-                        📢
+                @empty
+
+                    <div
+                        class="w-full bg-white border border-dashed border-blue-300 rounded-2xl text-center"
+                        style="
+                            min-height: 180px;
+                            padding: 32px 24px;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: center;
+                            gap: 12px;
+                            box-sizing: border-box;
+                        "
+                    >
+                        <div style="font-size: 48px; line-height: 1;">
+                            📢
+                        </div>
+
+                        <h3 class="font-bold text-lg text-blue-900">
+                            Belum Ada Produk Promosi
+                        </h3>
+
+                        <p class="text-sm text-blue-600">
+                            Produk yang sedang dipromosikan akan ditampilkan di sini.
+                        </p>
+
                     </div>
 
-                    <h3 class="font-bold text-lg text-blue-900">
-                        Belum Ada Produk Promosi
-                    </h3>
+                @endforelse
 
-                    <p class="text-sm text-blue-600">
-                        Produk yang sedang dipromosikan akan ditampilkan di sini.
-                    </p>
-
-                </div>
-
-            @endforelse
             </div>
         </section>
 
@@ -315,7 +317,7 @@
              KATEGORI
         =========================================== --}}
 
-        <section class="max-w-7xl mx-auto px-6 py-12">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
 
             <div class="mb-8">
 
@@ -333,12 +335,12 @@
 
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
 
                 @foreach($categories as $category)
 
                     <a href="{{ route('catalog.index', ['category' => $category['name']]) }}"
-                       class="bg-white border border-blue-200 rounded-2xl p-6 text-center shadow-sm hover:shadow-md hover:border-blue-400 transition group">
+                       class="bg-white border border-blue-200 rounded-2xl p-5 sm:p-6 text-center shadow-sm hover:shadow-md hover:border-blue-400 transition group">
 
                         <div class="text-5xl mb-4">
                             {{ $category['icon'] }}
@@ -365,7 +367,7 @@
              PRODUK TERBARU
         =========================================== --}}
 
-        <section class="max-w-7xl mx-auto px-6 py-12">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
 
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
 
@@ -393,7 +395,7 @@
             </div>
 
 
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
 
                 @forelse($latestProducts as $product)
 
@@ -474,7 +476,7 @@
              KEUNGGULAN SEKENOVA
         =========================================== --}}
 
-        <section class="max-w-7xl mx-auto px-6 py-12">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
 
             <div class="text-center mb-12">
 
@@ -560,7 +562,7 @@
 
         <section class="bg-white border-y border-blue-200 mt-12">
 
-            <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
 
                 <div class="text-center mb-12">
 
@@ -655,7 +657,7 @@
 
     <footer class="text-white" style="background-color:#0B1F4A;color:#ffffff;">
 
-        <div class="max-w-7xl mx-auto px-6 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
 
             <div class="flex flex-col md:flex-row justify-between gap-8">
 
