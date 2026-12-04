@@ -10,9 +10,9 @@ Project ini dibuat untuk UAS mata kuliah Pemrograman Berbasis Web Lanjut (PBWL).
 
 | Nama | NIM | Bagian |
 |------|-----|--------|
-| Rika Trismawati | 250441100056 | Admin |
-| Juliansah Khoirul Umam | 250441100012 | Penjual |
-| (isi nama teman) | (isi NIM) | User |
+| Rika Trismawati | 250441100056 | Admin Web |
+| Juliansah Khoirul Umam | 250441100012 | Admin Keuangan |
+| Maha | 250441100119 | User |
 
 ## Teknologi
 
