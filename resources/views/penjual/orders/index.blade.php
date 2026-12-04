@@ -1,11 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="rounded-2xl bg-gradient-to-r from-blue-950 via-blue-800 to-blue-600 px-5 py-5 text-white shadow-md">
-            <h2 class="text-3xl font-extrabold leading-tight">
-                Pesanan Masuk
-            </h2>
+            <h2 class="text-3xl font-extrabold">Pesanan Masuk</h2>
             <p class="mt-2 text-sm text-blue-100">
-                Kelola pesanan pembeli di SEKENOVA.
+                Kelola pesanan dan proses pengiriman barang SEKENOVA.
             </p>
         </div>
     </x-slot>
@@ -13,73 +11,278 @@
     <div class="min-h-screen bg-slate-50 py-8">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-            <div class="rounded-3xl border border-blue-100 bg-white p-6 shadow-sm sm:p-8">
-                <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <h3 class="text-3xl font-extrabold text-blue-950">
-                            Daftar Pesanan
-                        </h3>
-                        <p class="mt-2 text-sm text-blue-700">
-                            Periksa pesanan dan proses pengiriman barang.
-                        </p>
-                    </div>
+            @if(session('success'))
+                <div class="mb-5 rounded-xl border border-green-200 bg-green-50 p-4 font-semibold text-green-700">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-                    <a href="{{ url()->previous() }}"
-                       class="inline-flex items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 px-6 py-3 text-sm font-bold text-blue-900 transition hover:bg-blue-100">
-                        ← Kembali
-                    </a>
+            @if($errors->any())
+                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+                    <p class="font-bold">Pengiriman belum berhasil:</p>
+                    <ul class="mt-2 list-inside list-disc text-sm">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="rounded-3xl border border-blue-100 bg-white p-6 shadow-sm sm:p-8">
+
+                <div class="mb-8">
+                    <h3 class="text-3xl font-extrabold text-blue-950">
+                        Daftar Pesanan
+                    </h3>
+                    <p class="mt-2 text-sm text-blue-700">
+                        Periksa pesanan pembeli, kemudian masukkan informasi pengiriman.
+                    </p>
                 </div>
 
-                @if($orders->count())
-                    <div class="space-y-4">
-                        @foreach($orders as $order)
-                            <div class="rounded-2xl border border-blue-100 bg-slate-50 p-5 shadow-sm">
-                                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                                    <div>
-                                        <h4 class="text-lg font-bold text-blue-950">
-                                            Pesanan #{{ $order->id }}
-                                        </h4>
-                                        <p class="mt-1 text-sm text-slate-600">
-                                            Pembeli: {{ $order->user->name ?? '-' }}
-                                        </p>
-                                        <p class="text-sm text-slate-600">
-                                            Tanggal: {{ $order->created_at?->format('d M Y, H:i') }}
-                                        </p>
-                                    </div>
+                @forelse($orders as $order)
 
-                                    <div class="text-left lg:text-right">
-                                        <p class="text-sm font-semibold text-blue-800">
-                                            Status:
-                                            <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">
-                                                {{ ucfirst($order->status) }}
-                                            </span>
-                                        </p>
-                                    </div>
-                                </div>
+                    <div class="mb-5 rounded-2xl border border-blue-100 bg-slate-50 p-5">
+
+                        {{-- INFORMASI PESANAN --}}
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <h4 class="text-lg font-extrabold text-blue-950">
+                                    Pesanan #{{ $order->kode ?? $order->id }}
+                                </h4>
+
+                                <p class="mt-2 text-sm text-slate-600">
+                                    Pembeli:
+                                    <span class="font-semibold text-slate-800">
+                                        {{ $order->pembeli->name ?? '-' }}
+                                    </span>
+                                </p>
+
+                                <p class="text-sm text-slate-600">
+                                    Tanggal:
+                                    {{ $order->created_at?->format('d M Y, H:i') }}
+                                </p>
+
+                                <p class="text-sm text-slate-600">
+                                    Metode pembayaran:
+                                    <span class="font-semibold uppercase">
+                                        {{ $order->metode_pembayaran ?? '-' }}
+                                    </span>
+                                </p>
                             </div>
-                        @endforeach
-                    </div>
 
-                    <div class="mt-6">
-                        {{ $orders->links() }}
-                    </div>
-                @else
-                    <div class="rounded-3xl border border-blue-200 bg-blue-50 px-6 py-16 text-center shadow-sm">
-                        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
-                            <span class="text-3xl">📦</span>
+                            <div>
+                                <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-800">
+                                    {{ ucfirst(str_replace('_', ' ', $order->status)) }}
+                                </span>
+                            </div>
                         </div>
 
-                        <h4 class="text-3xl font-extrabold text-blue-950">
+                        {{-- DAFTAR BARANG --}}
+                        <div class="mt-5 rounded-xl border border-slate-200 bg-white p-4">
+                            <h5 class="mb-3 font-bold text-blue-950">
+                                Barang yang dipesan
+                            </h5>
+
+                            @foreach($order->items as $item)
+                                <div class="flex flex-col justify-between gap-2 border-b border-slate-100 py-3 last:border-0 sm:flex-row">
+                                    <div>
+                                        <p class="font-semibold text-slate-800">
+                                            {{ $item->nama_barang }}
+                                        </p>
+                                        <p class="text-sm text-slate-500">
+                                            Jumlah: {{ $item->jumlah }} barang
+                                        </p>
+                                    </div>
+
+                                    <p class="font-bold text-blue-800">
+                                        Rp{{ number_format($item->subtotal, 0, ',', '.') }}
+                                    </p>
+                                </div>
+                            @endforeach
+
+                            <div class="mt-3 flex justify-between border-t border-slate-200 pt-3">
+                                <span class="font-bold text-slate-700">Total pesanan</span>
+                                <span class="font-extrabold text-blue-900">
+                                    Rp{{ number_format($order->total_harga, 0, ',', '.') }}
+                                </span>
+                            </div>
+                        </div>
+
+                        {{-- FORM PENGIRIMAN --}}
+                        @if(
+                            ($order->metode_pembayaran === 'qris' || $order->metode_pembayaran === 'transfer')
+                            && $order->status === \App\Models\Order::DIBAYAR
+                            && $order->payment
+                            && $order->payment->status === \App\Models\Payment::DIBAYAR
+                        )
+                            <form action="{{ route('user.sales.orders.kirim', $order) }}"
+                                  method="POST"
+                                  class="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-5">
+
+                                @csrf
+                                @method('PATCH')
+
+                                <h5 class="mb-4 font-bold text-blue-950">
+                                    📦 Informasi Pengiriman
+                                </h5>
+
+                                <div class="grid gap-4 sm:grid-cols-2">
+
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                                            Nama Kurir / Ekspedisi
+                                        </label>
+
+                                        <select name="kurir"
+                                                required
+                                                class="w-full rounded-xl border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                            <option value="">Pilih kurir</option>
+                                            <option value="JNE">JNE</option>
+                                            <option value="J&T Express">J&T Express</option>
+                                            <option value="SiCepat">SiCepat</option>
+                                            <option value="AnterAja">AnterAja</option>
+                                            <option value="Pos Indonesia">Pos Indonesia</option>
+                                            <option value="GoSend">GoSend</option>
+                                            <option value="GrabExpress">GrabExpress</option>
+                                            <option value="Kurir Toko">Kurir Toko</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                                            Nomor Resi
+                                        </label>
+
+                                        <input type="text"
+                                               name="nomor_resi"
+                                               required
+                                               maxlength="100"
+                                               placeholder="Masukkan nomor resi"
+                                               class="w-full rounded-xl border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                    </div>
+
+                                </div>
+
+                                <button type="submit"
+                                        onclick="return confirm('Apakah barang benar-benar sudah diserahkan kepada kurir?')"
+                                        class="mt-5 w-full rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 sm:w-auto">
+                                    Kirim Pesanan
+                                </button>
+                            </form>
+
+                        @elseif(
+                            $order->metode_pembayaran === 'cod'
+                            && $order->status === \App\Models\Order::MENUNGGU_PEMBAYARAN
+                        )
+                            <form action="{{ route('user.sales.orders.kirim', $order) }}"
+                                  method="POST"
+                                  class="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-5">
+
+                                @csrf
+                                @method('PATCH')
+
+                                <h5 class="mb-2 font-bold text-blue-950">
+                                    📦 Informasi Pengiriman COD
+                                </h5>
+
+                                <p class="mb-4 text-sm text-slate-600">
+                                    Pesanan menggunakan metode COD. Masukkan kurir dan nomor resi sebelum mengirim barang.
+                                </p>
+
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                                            Nama Kurir / Ekspedisi
+                                        </label>
+
+                                        <select name="kurir"
+                                                required
+                                                class="w-full rounded-xl border-slate-300 text-sm">
+                                            <option value="">Pilih kurir</option>
+                                            <option value="JNE">JNE</option>
+                                            <option value="J&T Express">J&T Express</option>
+                                            <option value="SiCepat">SiCepat</option>
+                                            <option value="AnterAja">AnterAja</option>
+                                            <option value="Pos Indonesia">Pos Indonesia</option>
+                                            <option value="GoSend">GoSend</option>
+                                            <option value="GrabExpress">GrabExpress</option>
+                                            <option value="Kurir Toko">Kurir Toko</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                                            Nomor Resi
+                                        </label>
+
+                                        <input type="text"
+                                               name="nomor_resi"
+                                               required
+                                               maxlength="100"
+                                               placeholder="Masukkan nomor resi"
+                                               class="w-full rounded-xl border-slate-300 text-sm">
+                                    </div>
+                                </div>
+
+                                <button type="submit"
+                                        onclick="return confirm('Apakah barang benar-benar sudah diserahkan kepada kurir?')"
+                                        class="mt-5 w-full rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800 sm:w-auto">
+                                    Kirim Pesanan COD
+                                </button>
+                            </form>
+
+                        @elseif(in_array($order->status, [
+                            \App\Models\Order::DIKIRIM,
+                            \App\Models\Order::SELESAI
+                        ]))
+                            <div class="mt-5 rounded-xl border border-green-200 bg-green-50 p-5">
+                                <h5 class="font-bold text-green-800">
+                                    Informasi Pengiriman
+                                </h5>
+
+                                <p class="mt-2 text-sm text-slate-700">
+                                    Kurir: <strong>{{ $order->kurir ?? '-' }}</strong>
+                                </p>
+
+                                <p class="text-sm text-slate-700">
+                                    Nomor resi: <strong>{{ $order->nomor_resi ?? '-' }}</strong>
+                                </p>
+
+                                @if($order->dikirim_pada)
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        Dikirim pada:
+                                        {{ $order->dikirim_pada->format('d M Y, H:i') }}
+                                    </p>
+                                @endif
+                            </div>
+
+                        @else
+                            <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                                Pesanan belum dapat dikirim. Untuk pembayaran QRIS, tunggu verifikasi Admin Keuangan terlebih dahulu.
+                            </div>
+                        @endif
+
+                    </div>
+
+                @empty
+                    <div class="rounded-3xl border border-blue-200 bg-blue-50 px-6 py-16 text-center">
+                        <div class="mb-4 text-5xl">📦</div>
+
+                        <h4 class="text-2xl font-extrabold text-blue-950">
                             Belum Ada Pesanan Masuk
                         </h4>
 
-                        <p class="mt-3 text-base text-blue-700">
+                        <p class="mt-3 text-sm text-blue-700">
                             Pesanan dari pembeli akan muncul di halaman ini.
                         </p>
                     </div>
-                @endif
-            </div>
+                @endforelse
 
+                <div class="mt-6">
+                    {{ $orders->links() }}
+                </div>
+
+            </div>
         </div>
     </div>
 </x-app-layout>

@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\Admin\PembayaranController;
+use App\Http\Controllers\Admin\QrisController;
 
 // ======================================================
 // CONTROLLER USER
@@ -144,9 +145,10 @@ Route::middleware(['auth'])->group(function () {
         ProfileController::class, 'destroy'
     ])->name('profile.destroy');
 
-    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
-    ->name('profile.photo.update');
-    
+    Route::post('/profile/photo', [
+        ProfileController::class, 'updatePhoto'
+    ])->name('profile.photo.update');
+
     // ==================================================
     // ADMIN 1 - RIKA
     // ==================================================
@@ -206,7 +208,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/laporan', [
                 LaporanController::class, 'index'
             ])->name('laporan.index');
-            
+
         });
 
     // ==================================================
@@ -234,6 +236,15 @@ Route::middleware(['auth'])->group(function () {
             Route::patch('/pembayaran/{order}/tolak', [
                 PembayaranController::class, 'tolak'
             ])->name('pembayaran.tolak');
+
+            // PENGATURAN QRIS
+            Route::get('/pengaturan-qris', [
+                QrisController::class, 'index'
+            ])->name('qris.index');
+
+            Route::post('/pengaturan-qris', [
+                QrisController::class, 'store'
+            ])->name('qris.store');
 
             // MANAJEMEN PAKET IKLAN
             Route::resource(
@@ -380,26 +391,19 @@ Route::middleware(['auth'])->group(function () {
                 DaftarIklanController::class, 'reportTransfer'
             ])->name('iklan.report-transfer');
 
-            // ==================================================
             // FITUR CHAT
-            // ==================================================
-
-            // DAFTAR PERCAKAPAN
             Route::get('/chat', [
                 ChatController::class, 'index'
             ])->name('chat.index');
 
-            // MULAI CHAT DARI DETAIL PRODUK
             Route::get('/chat/produk/{product}', [
                 ChatController::class, 'start'
             ])->name('chat.start');
 
-            // BUKA PERCAKAPAN
             Route::get('/chat/{conversation}', [
                 ChatController::class, 'show'
             ])->name('chat.show');
 
-            // KIRIM PESAN
             Route::post('/chat/{conversation}', [
                 ChatController::class, 'send'
             ])->name('chat.send');

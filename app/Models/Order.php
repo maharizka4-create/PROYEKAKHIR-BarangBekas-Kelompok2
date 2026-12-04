@@ -34,6 +34,9 @@ class Order extends Model
         'dibayar_pada',
         'alamat_pengiriman',
         'diterima_pada',
+        'kurir',
+        'nomor_resi',
+        'dikirim_pada',
     ];
 
 
@@ -47,6 +50,7 @@ class Order extends Model
             'total_harga' => 'integer',
             'dibayar_pada' => 'datetime',
             'diterima_pada' => 'datetime',
+            'dikirim_pada' => 'datetime',
         ];
     }
 
@@ -60,8 +64,6 @@ class Order extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-
-    // Alias relasi untuk kebutuhan halaman Penjual.
     public function pembeli(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -69,7 +71,7 @@ class Order extends Model
 
 
     // =========================================
-    // RELASI DENGAN DETAIL PESANAN
+    // RELASI DETAIL PESANAN
     // =========================================
 
     public function items(): HasMany
@@ -79,30 +81,36 @@ class Order extends Model
 
 
     // =========================================
-    // RELASI DENGAN PEMBAYARAN
+    // RELASI PEMBAYARAN
     // =========================================
 
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class, 'order_id');
     }
-    // Pesanan siap dikirim: transfer yang sudah diverifikasi,
-    // atau COD (dibayar saat barang diterima)
+
+
+    // =========================================
+    // PESANAN SIAP DIKIRIM
+    // =========================================
+
     public function scopeSiapDikirim($query)
     {
         return $query->where(function ($q) {
             $q->where('status', self::DIBAYAR)
-            ->orWhere(function ($cod) {
-                $cod->where('metode_pembayaran', 'cod')
-                    ->where('status', self::MENUNGGU_PEMBAYARAN);
-            });
+                ->orWhere(function ($cod) {
+                    $cod->where('metode_pembayaran', 'cod')
+                        ->where('status', self::MENUNGGU_PEMBAYARAN);
+                });
         });
     }
 
     public function isSiapDikirim(): bool
     {
         return $this->status === self::DIBAYAR
-            || ($this->metode_pembayaran === 'cod'
-                && $this->status === self::MENUNGGU_PEMBAYARAN);
+            || (
+                $this->metode_pembayaran === 'cod'
+                && $this->status === self::MENUNGGU_PEMBAYARAN
+            );
     }
 }

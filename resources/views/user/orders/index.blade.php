@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
     <x-slot name="header">
@@ -6,7 +7,7 @@
                 Riwayat Pembelian
             </h2>
             <p class="text-sm text-blue-100 mt-1">
-                Pantau seluruh transaksi pembelianmu di SEKENOVA.
+                Pantau transaksi pembelianmu di SEKENOVA.
             </p>
         </div>
     </x-slot>
@@ -30,7 +31,7 @@
             @endif
 
             {{-- JUDUL --}}
-            <div class="flex justify-between items-center mb-6">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
                 <div>
                     <h1 class="text-2xl font-extrabold text-blue-950">
                         Pesanan Saya
@@ -105,7 +106,7 @@
                         <div class="space-y-3">
                             @foreach($order->items as $item)
 
-                                <div class="flex justify-between items-center gap-4 p-4 rounded-xl bg-blue-50 border border-blue-100">
+                                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 p-4 rounded-xl bg-blue-50 border border-blue-100">
 
                                     <div>
                                         <p class="font-bold text-blue-950">
@@ -130,18 +131,66 @@
                         {{-- INFORMASI PENGIRIMAN --}}
                         <div class="mt-6 pt-4 border-t border-blue-100">
 
-                            <h4 class="font-bold text-blue-950 mb-3">
+                            <h4 class="font-bold text-blue-950 mb-4">
                                 Informasi Pengiriman
                             </h4>
 
-                            <p class="text-xs text-slate-500">
-                                ALAMAT PENGIRIMAN
-                            </p>
+                            {{-- ALAMAT --}}
+                            <div class="mb-4">
+                                <p class="text-xs font-bold text-slate-500">
+                                    ALAMAT PENGIRIMAN
+                                </p>
 
-                            <p class="text-sm text-slate-700 mt-1">
-                                {{ $order->alamat_pengiriman }}
-                            </p>
+                                <p class="text-sm text-slate-700 mt-1">
+                                    {{ $order->alamat_pengiriman ?? '-' }}
+                                </p>
+                            </div>
 
+                            {{-- KURIR DAN RESI --}}
+                            @if(in_array($order->status, ['dikirim', 'selesai'], true))
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+
+                                    <div class="p-4 rounded-xl bg-blue-50 border border-blue-100">
+                                        <p class="text-xs font-bold text-slate-500">
+                                            KURIR
+                                        </p>
+
+                                        <p class="font-bold text-blue-950 mt-2">
+                                            {{ $order->kurir ?: 'Belum diisi' }}
+                                        </p>
+                                    </div>
+
+                                    <div class="p-4 rounded-xl bg-blue-50 border border-blue-100">
+                                        <p class="text-xs font-bold text-slate-500">
+                                            NOMOR RESI
+                                        </p>
+
+                                        <p class="font-bold text-blue-950 mt-2 break-all">
+                                            {{ $order->nomor_resi ?: 'Belum diisi' }}
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                                @if($order->dikirim_pada)
+                                    <p class="text-sm text-blue-700 mt-4">
+                                        Dikirim pada:
+                                        {{ $order->dikirim_pada->format('d-m-Y H:i') }}
+                                    </p>
+                                @endif
+
+                            @else
+
+                                <div class="mt-3 p-4 rounded-xl bg-yellow-50 border border-yellow-200">
+                                    <p class="text-sm text-yellow-800">
+                                        Informasi kurir dan nomor resi akan muncul setelah Penjual mengirim barang.
+                                    </p>
+                                </div>
+
+                            @endif
+
+                            {{-- TANGGAL DITERIMA --}}
                             @if($order->diterima_pada)
                                 <p class="text-sm text-green-700 mt-3">
                                     Diterima pada:
@@ -183,15 +232,15 @@
                             </div>
                         </div>
 
-                        {{-- PEMBAYARAN TRANSFER --}}
-                        @if($order->metode_pembayaran === 'transfer')
+                        {{-- PEMBAYARAN QRIS --}}
+                        @if($order->metode_pembayaran === 'qris')
 
-                            <div class="mt-5 p-5 rounded-xl bg-blue-50 border border-blue-200">
+                            <div class="mt-5 p-5 rounded-xl bg-white border border-blue-200">
 
                                 <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
 
                                     <h4 class="font-bold text-blue-900">
-                                        Informasi Kode Pembayaran
+                                        Pembayaran QRIS
                                     </h4>
 
                                     @if($payment)
@@ -211,13 +260,8 @@
 
                                 @if($payment)
 
-                                    <p class="text-sm text-slate-600 mt-3">
-                                        Gunakan kode pembayaran berikut sebagai identitas transaksi simulasi SEKENOVA.
-                                        Tidak perlu mengunggah foto bukti transfer.
-                                    </p>
-
                                     {{-- KODE PEMBAYARAN --}}
-                                    <div class="mt-4 p-4 bg-white rounded-xl border border-blue-100">
+                                    <div class="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
 
                                         <p class="text-xs text-slate-500">
                                             KODE PEMBAYARAN
@@ -229,39 +273,79 @@
 
                                     </div>
 
-                                    {{-- NOMINAL DAN METODE --}}
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                                    {{-- NOMINAL --}}
+                                    <div class="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
 
-                                        <div>
-                                            <p class="text-xs text-slate-500">
-                                                NOMINAL PEMBAYARAN
-                                            </p>
+                                        <p class="text-xs text-slate-500">
+                                            TOTAL YANG HARUS DIBAYAR
+                                        </p>
 
-                                            <p class="font-bold text-blue-800 mt-1">
-                                                Rp{{ number_format($payment->nominal, 0, ',', '.') }}
-                                            </p>
-                                        </div>
-
-                                        <div>
-                                            <p class="text-xs text-slate-500">
-                                                METODE
-                                            </p>
-
-                                            <p class="font-bold text-blue-950 mt-1 uppercase">
-                                                {{ $payment->metode_pembayaran }}
-                                            </p>
-                                        </div>
+                                        <p class="text-2xl font-extrabold text-blue-800 mt-1">
+                                            Rp{{ number_format($payment->nominal, 0, ',', '.') }}
+                                        </p>
 
                                     </div>
 
-                                    {{-- STATUS MENUNGGU PEMBAYARAN --}}
+                                    {{-- GAMBAR QRIS --}}
+                                    @if(in_array($payment->status, [
+                                        'menunggu_pembayaran',
+                                        'ditolak'
+                                    ], true))
+
+                                        <div class="mt-5 p-5 rounded-xl bg-slate-50 border border-blue-200 text-center">
+
+                                            <h5 class="font-bold text-blue-950 text-lg">
+                                                QRIS SEKENOVA
+                                            </h5>
+
+                                            <p class="text-sm text-slate-600 mt-2">
+                                                Scan QRIS berikut untuk melakukan pembayaran.
+                                            </p>
+
+                                            @if(\Illuminate\Support\Facades\Storage::disk('public')->exists('pengaturan/qris.png'))
+
+                                                <div class="mt-4 flex justify-center">
+                                                    <img
+                                                        src="{{ asset('storage/pengaturan/qris.png') }}"
+                                                        alt="QRIS SEKENOVA"
+                                                        class="w-full max-w-xs rounded-xl border border-blue-200 bg-white p-3 shadow-sm"
+                                                    >
+                                                </div>
+
+                                                <p class="text-xs text-blue-700 font-semibold mt-3">
+                                                    Pastikan nominal pembayaran sesuai dengan total pesanan.
+                                                </p>
+
+                                            @else
+
+                                                <div class="mt-4 p-5 rounded-xl bg-yellow-50 border border-yellow-200">
+                                                    <p class="font-bold text-yellow-800">
+                                                        QRIS Belum Tersedia
+                                                    </p>
+
+                                                    <p class="text-sm text-yellow-700 mt-2">
+                                                        Admin Keuangan belum memasang gambar QRIS.
+                                                    </p>
+                                                </div>
+
+                                            @endif
+
+                                        </div>
+
+                                    @endif
+
+                                    {{-- MENUNGGU PEMBAYARAN --}}
                                     @if($payment->status === 'menunggu_pembayaran')
 
-                                        <div class="mt-5 p-4 rounded-lg bg-blue-100 border border-blue-200">
+                                        <div class="mt-5 p-4 rounded-xl bg-yellow-50 border border-yellow-200">
 
-                                            <p class="text-sm text-blue-900">
-                                                Ini merupakan simulasi pembayaran untuk proyek SEKENOVA.
-                                                Setelah menyelesaikan langkah pembayaran simulasi, tekan tombol berikut agar pengajuan dikirim kepada Admin.
+                                            <p class="font-bold text-yellow-800">
+                                                Menunggu Pembayaran
+                                            </p>
+
+                                            <p class="text-sm text-yellow-700 mt-1">
+                                                Setelah melakukan pembayaran melalui QRIS,
+                                                unggah bukti pembayaran pada formulir di bawah.
                                             </p>
 
                                         </div>
@@ -269,18 +353,32 @@
                                         <form
                                             action="{{ route('user.orders.ajukan-pembayaran', $order) }}"
                                             method="POST"
-                                            class="mt-4"
-                                            onsubmit="return confirm('Apakah kamu yakin ingin mengajukan pembayaran ini untuk diverifikasi Admin?')">
+                                            enctype="multipart/form-data"
+                                            class="mt-5"
+                                            onsubmit="return confirm('Apakah kamu yakin ingin mengirim bukti pembayaran ini?')">
 
                                             @csrf
                                             @method('PATCH')
 
+                                            <label class="block text-sm font-bold text-blue-950 mb-2">
+                                                Upload Bukti Pembayaran
+                                            </label>
+
+                                            <input
+                                                type="file"
+                                                name="bukti_pembayaran"
+                                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                                required
+                                                class="block w-full text-sm text-slate-600 border border-blue-200 rounded-xl p-3 bg-white">
+
+                                            <p class="text-xs text-slate-500 mt-2">
+                                                Format JPG, JPEG, PNG, WEBP. Maksimal 2 MB.
+                                            </p>
+
                                             <button
                                                 type="submit"
-                                                class="w-full px-5 py-3 rounded-xl bg-blue-800 hover:bg-blue-950 text-white font-bold transition">
-
-                                                Ajukan Pembayaran untuk Verifikasi Admin
-
+                                                class="w-full mt-4 px-5 py-3 rounded-xl bg-blue-800 hover:bg-blue-950 text-white font-bold transition">
+                                                Kirim Bukti Pembayaran
                                             </button>
 
                                         </form>
@@ -295,12 +393,25 @@
                                             </p>
 
                                             <p class="text-sm text-blue-700 mt-1">
-                                                Pengajuan pembayaran telah dikirim kepada Admin.
+                                                Bukti pembayaran sudah dikirim kepada Admin.
                                                 Silakan tunggu hasil verifikasi.
                                             </p>
 
+                                            @if($payment->bukti_pembayaran)
+                                                <div class="mt-4">
+                                                    <p class="text-xs font-bold text-slate-500 mb-2">
+                                                        BUKTI YANG DIKIRIM
+                                                    </p>
+
+                                                    <img
+                                                        src="{{ asset('storage/' . $payment->bukti_pembayaran) }}"
+                                                        alt="Bukti pembayaran"
+                                                        class="max-w-xs w-full rounded-xl border border-blue-200">
+                                                </div>
+                                            @endif
+
                                             @if($payment->diajukan_pada)
-                                                <p class="text-xs text-blue-600 mt-2">
+                                                <p class="text-xs text-blue-600 mt-3">
                                                     Diajukan pada:
                                                     {{ $payment->diajukan_pada->format('d-m-Y H:i') }}
                                                 </p>
@@ -322,27 +433,51 @@
                                                 {{ $payment->catatan ?? 'Tidak ada keterangan.' }}
                                             </p>
 
-                                            <p class="text-sm text-red-700 mt-3">
-                                                Silakan lakukan simulasi pembayaran kembali dan ajukan ulang kepada Admin.
-                                            </p>
+                                            @if($payment->bukti_pembayaran)
+                                                <div class="mt-4">
+                                                    <p class="text-xs font-bold text-red-700 mb-2">
+                                                        BUKTI SEBELUMNYA
+                                                    </p>
+
+                                                    <img
+                                                        src="{{ asset('storage/' . $payment->bukti_pembayaran) }}"
+                                                        alt="Bukti pembayaran sebelumnya"
+                                                        class="max-w-xs w-full rounded-xl border border-red-200">
+                                                </div>
+                                            @endif
 
                                         </div>
 
+                                        {{-- UPLOAD ULANG --}}
                                         <form
                                             action="{{ route('user.orders.ajukan-pembayaran', $order) }}"
                                             method="POST"
-                                            class="mt-4"
-                                            onsubmit="return confirm('Ajukan kembali pembayaran ini?')">
+                                            enctype="multipart/form-data"
+                                            class="mt-5"
+                                            onsubmit="return confirm('Apakah kamu yakin ingin mengirim ulang bukti pembayaran?')">
 
                                             @csrf
                                             @method('PATCH')
 
+                                            <label class="block text-sm font-bold text-blue-950 mb-2">
+                                                Upload Ulang Bukti Pembayaran
+                                            </label>
+
+                                            <input
+                                                type="file"
+                                                name="bukti_pembayaran"
+                                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                                required
+                                                class="block w-full text-sm text-slate-600 border border-blue-200 rounded-xl p-3 bg-white">
+
+                                            <p class="text-xs text-slate-500 mt-2">
+                                                Format JPG, JPEG, PNG, WEBP. Maksimal 2 MB.
+                                            </p>
+
                                             <button
                                                 type="submit"
-                                                class="w-full px-5 py-3 rounded-xl bg-blue-800 hover:bg-blue-950 text-white font-bold transition">
-
-                                                Ajukan Ulang Pembayaran
-
+                                                class="w-full mt-4 px-5 py-3 rounded-xl bg-blue-800 hover:bg-blue-950 text-white font-bold transition">
+                                                Kirim Ulang Bukti Pembayaran
                                             </button>
 
                                         </form>
@@ -375,16 +510,13 @@
                                 @else
 
                                     <div class="mt-4 p-4 rounded-lg bg-red-50 border border-red-100">
-
                                         <p class="font-bold text-red-700">
                                             Data pembayaran belum tersedia
                                         </p>
 
                                         <p class="text-sm text-red-600 mt-1">
-                                            Kode pembayaran untuk pesanan ini belum ditemukan.
                                             Silakan hubungi Admin.
                                         </p>
-
                                     </div>
 
                                 @endif
@@ -401,52 +533,18 @@
                                 </h4>
 
                                 <p class="text-sm text-slate-600 mt-2">
-                                    Pembayaran dilakukan secara langsung ketika barang diterima.
-                                    Pastikan alamat pengiriman sudah benar.
+                                    Pembayaran dilakukan secara langsung ketika
+                                    barang diterima. Pastikan alamat pengiriman
+                                    sudah benar.
                                 </p>
-
-                                @if($order->status === 'dikirim')
-
-                                    <form
-                                        action="{{ route('user.orders.diterima', $order) }}"
-                                        method="POST"
-                                        class="mt-4"
-                                        onsubmit="return confirm('Apakah kamu yakin barang sudah diterima?')">
-
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <button
-                                            type="submit"
-                                            class="w-full px-5 py-3 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold">
-
-                                            Konfirmasi Barang Diterima dan Selesaikan Pesanan
-
-                                        </button>
-
-                                    </form>
-
-                                @elseif($order->status === 'selesai')
-
-                                    <p class="mt-4 text-sm font-bold text-green-700">
-                                        ✓ Pesanan sudah selesai.
-                                    </p>
-
-                                @else
-
-                                    <p class="mt-4 text-sm text-slate-600">
-                                        Menunggu Penjual memproses dan mengirim barang.
-                                    </p>
-
-                                @endif
 
                             </div>
 
                         @endif
 
-                        {{-- KONFIRMASI PENERIMAAN TRANSFER --}}
+                        {{-- KONFIRMASI PENERIMAAN BARANG --}}
                         @if(
-                            $order->metode_pembayaran === 'transfer' &&
+                            in_array($order->metode_pembayaran, ['qris', 'transfer', 'cod'], true) &&
                             $order->status === 'dikirim'
                         )
 
@@ -473,9 +571,7 @@
                                     <button
                                         type="submit"
                                         class="w-full px-5 py-3 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold">
-
                                         Konfirmasi Barang Diterima
-
                                     </button>
 
                                 </form>
@@ -502,7 +598,6 @@
                         @endif
 
                     </div>
-
                 </div>
 
             @empty

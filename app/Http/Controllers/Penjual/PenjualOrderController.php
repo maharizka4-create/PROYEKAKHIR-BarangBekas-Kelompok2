@@ -13,10 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class PenjualOrderController extends Controller
 {
-    // ========================================
     // MENAMPILKAN PESANAN MASUK
-    // ========================================
-
     public function index(Request $request): View
     {
         $penjualId = $request->user()->id;
@@ -37,26 +34,23 @@ class PenjualOrderController extends Controller
         return view('penjual.orders.index', compact('orders'));
     }
 
-
-    // ========================================
     // MEMPROSES PENGIRIMAN PESANAN
-    // ========================================
-
-    public function kirim(
-        Request $request,
-        Order $order
-    ): RedirectResponse {
+    public function kirim(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'kurir' => ['required', 'string', 'max:100'],
+            'nomor_resi' => ['required', 'string', 'max:100'],
+        ]);
 
         $penjualId = $request->user()->id;
 
-        DB::transaction(function () use ($order, $penjualId) {
+        DB::transaction(function () use ($order, $penjualId, $validated) {
 
-            // Mengunci data pesanan.
             $lockedOrder = Order::whereKey($order->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Memastikan pesanan memiliki barang milik penjual.
+            // Pastikan pesanan milik penjual yang sedang login.
             $adaBarangMilikPenjual = $lockedOrder->items()
                 ->where('penjual_id', $penjualId)
                 ->exists();
@@ -67,57 +61,35 @@ class PenjualOrderController extends Controller
                 'Pesanan ini bukan milik kamu.'
             );
 
-            // ========================================
-            // PEMBAYARAN TRANSFER
-            // ========================================
+            // PEMBAYARAN QRIS
+            if (in_array($lockedOrder->metode_pembayaran, ['qris', 'transfer'], true)) {
 
-            if ($lockedOrder->metode_pembayaran === 'transfer') {
-
-                // Status pesanan harus sudah dibayar.
                 if ($lockedOrder->status !== Order::DIBAYAR) {
                     throw ValidationException::withMessages([
                         'pesanan' => 'Pesanan belum disetujui Admin dan belum dapat dikirim.'
                     ]);
                 }
 
-                // Pastikan data pembayaran tersedia.
                 $payment = $lockedOrder->payment()
                     ->lockForUpdate()
                     ->first();
 
-                if (!$payment) {
-                    throw ValidationException::withMessages([
-                        'pembayaran' => 'Data pembayaran tidak ditemukan.'
-                    ]);
-                }
-
-                // Status pembayaran juga harus sudah disetujui.
-                if ($payment->status !== Payment::DIBAYAR) {
+                if (!$payment || $payment->status !== Payment::DIBAYAR) {
                     throw ValidationException::withMessages([
                         'pembayaran' => 'Pembayaran belum diverifikasi oleh Admin.'
                     ]);
                 }
-
             }
 
-            // ========================================
             // PEMBAYARAN COD
-            // ========================================
-
             elseif ($lockedOrder->metode_pembayaran === 'cod') {
 
-                // COD dapat dikirim sebelum pembayaran diterima.
                 if ($lockedOrder->status !== Order::MENUNGGU_PEMBAYARAN) {
                     throw ValidationException::withMessages([
                         'pesanan' => 'Pesanan COD tidak dapat diproses atau sudah dikirim.'
                     ]);
                 }
-
             }
-
-            // ========================================
-            // METODE PEMBAYARAN TIDAK VALID
-            // ========================================
 
             else {
                 throw ValidationException::withMessages([
@@ -125,19 +97,18 @@ class PenjualOrderController extends Controller
                 ]);
             }
 
-            // ========================================
-            // MENGUBAH STATUS PESANAN
-            // ========================================
-
+            // SIMPAN INFORMASI PENGIRIMAN
             $lockedOrder->update([
                 'status' => Order::DIKIRIM,
+                'kurir' => $validated['kurir'],
+                'nomor_resi' => $validated['nomor_resi'],
+                'dikirim_pada' => now(),
             ]);
-
         });
 
         return back()->with(
             'success',
-            'Pesanan berhasil diproses dan ditandai sedang dikirim.'
+            'Pesanan berhasil dikirim. Informasi kurir dan nomor resi sudah disimpan.'
         );
     }
 }
