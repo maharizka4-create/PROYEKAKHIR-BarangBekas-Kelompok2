@@ -18,12 +18,12 @@ class Payment extends Model
         'metode_pembayaran',
         'nominal',
         'status',
+        'bukti_pembayaran',
         'diajukan_pada',
         'diverifikasi_pada',
         'diverifikasi_oleh',
         'catatan',
     ];
-
     protected function casts(): array
     {
         return [

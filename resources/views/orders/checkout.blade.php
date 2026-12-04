@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
     <x-slot name="header">
@@ -5,7 +6,7 @@
             <h2 class="text-xl font-bold text-white">
                 Checkout Produk
             </h2>
-            <p class="text-sm text-amber-100 mt-1">
+            <p class="text-sm text-blue-100 mt-1">
                 Selesaikan pembelian barang pilihanmu di SEKENOVA.
             </p>
         </div>
@@ -13,10 +14,10 @@
 
     <style>
         .checkout-page {
-            background: #f9f6f1;
+            background: #f4f7fb;
             min-height: 100vh;
             padding: 40px 20px 65px;
-            color: #493629;
+            color: #1e293b;
         }
 
         .checkout-container {
@@ -31,18 +32,18 @@
         .checkout-heading h1 {
             font-size: 28px;
             font-weight: 800;
-            color: #493629;
+            color: #172554;
         }
 
         .checkout-heading p {
-            color: #927c6b;
+            color: #64748b;
             font-size: 14px;
             margin-top: 5px;
         }
 
         .checkout-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.85fr);
+            grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr);
             gap: 25px;
             align-items: start;
         }
@@ -56,21 +57,21 @@
 
         .checkout-card {
             background: #fff;
-            border: 1px solid #eadfd3;
+            border: 1px solid #e2e8f0;
             border-radius: 17px;
             overflow: hidden;
-            box-shadow: 0 2px 5px rgba(73, 54, 41, 0.04);
+            box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
         }
 
         .checkout-card-header {
             padding: 19px 24px;
-            border-bottom: 1px solid #eadfd3;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .checkout-card-header h3 {
             font-size: 17px;
             font-weight: 700;
-            color: #493629;
+            color: #1e293b;
         }
 
         .checkout-card-body {
@@ -88,27 +89,27 @@
             height: 135px;
             flex-shrink: 0;
             border-radius: 12px;
-            background: #f0e6da;
+            background: #eff6ff;
             object-fit: cover;
-            border: 1px solid #eadfd3;
+            border: 1px solid #e2e8f0;
         }
 
         .checkout-product-name {
             font-size: 19px;
             font-weight: 800;
-            color: #493629;
+            color: #1e293b;
         }
 
         .checkout-product-info {
             font-size: 13px;
-            color: #927c6b;
+            color: #64748b;
             margin-top: 7px;
         }
 
         .checkout-product-price {
             font-size: 21px;
             font-weight: 800;
-            color: #98602f;
+            color: #2563eb;
             margin-top: 13px;
         }
 
@@ -116,29 +117,29 @@
             display: block;
             font-size: 13px;
             font-weight: 700;
-            color: #493629;
+            color: #334155;
             margin-bottom: 9px;
         }
 
         .checkout-input {
             width: 100%;
-            border: 1px solid #dfcbb8;
+            border: 1px solid #cbd5e1;
             border-radius: 10px;
             padding: 13px 15px;
-            color: #493629;
+            color: #1e293b;
             background: white;
             font-size: 14px;
             outline: none;
         }
 
         .checkout-input:focus {
-            border-color: #98602f;
-            box-shadow: 0 0 0 3px rgba(152, 96, 47, 0.10);
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
         }
 
         .checkout-help {
             font-size: 12px;
-            color: #927c6b;
+            color: #64748b;
             margin-top: 8px;
         }
 
@@ -146,7 +147,7 @@
             display: flex;
             align-items: flex-start;
             gap: 13px;
-            border: 1px solid #eadfd3;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
             padding: 17px;
             cursor: pointer;
@@ -159,37 +160,50 @@
         }
 
         .checkout-payment-option:hover {
-            background: #fbf5ec;
-            border-color: #c59a70;
+            background: #f8fbff;
+            border-color: #93c5fd;
+        }
+
+        .checkout-payment-option:has(input:checked) {
+            background: #eff6ff;
+            border-color: #3b82f6;
         }
 
         .checkout-payment-option input {
             margin-top: 4px;
-            accent-color: #75492e;
+            accent-color: #2563eb;
             width: 17px;
             height: 17px;
+            flex-shrink: 0;
         }
 
         .checkout-payment-title {
             font-size: 14px;
             font-weight: 700;
-            color: #493629;
+            color: #1e293b;
         }
 
         .checkout-payment-description {
             font-size: 12px;
-            color: #927c6b;
+            color: #64748b;
             margin-top: 5px;
             line-height: 1.7;
+        }
+
+        .checkout-payment-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            color: #1d4ed8;
+            background: #dbeafe;
+            padding: 4px 9px;
+            border-radius: 20px;
+            margin-bottom: 7px;
         }
 
         .checkout-summary {
             position: sticky;
             top: 25px;
-        }
-
-        .checkout-summary .checkout-card-body {
-            padding: 25px;
         }
 
         .summary-row {
@@ -198,11 +212,11 @@
             gap: 15px;
             font-size: 13px;
             margin-bottom: 19px;
-            color: #806d5e;
+            color: #64748b;
         }
 
         .summary-row strong {
-            color: #493629;
+            color: #334155;
             text-align: right;
         }
 
@@ -212,29 +226,29 @@
             align-items: center;
             gap: 12px;
             padding-top: 20px;
-            border-top: 1px solid #eadfd3;
+            border-top: 1px solid #e2e8f0;
         }
 
         .summary-total span {
             font-size: 15px;
             font-weight: 700;
-            color: #493629;
+            color: #1e293b;
         }
 
         .summary-total strong {
             font-size: 23px;
             font-weight: 800;
-            color: #98602f;
+            color: #2563eb;
             text-align: right;
         }
 
         .checkout-notice {
-            background: #fff9e9;
-            border: 1px solid #f2dfa2;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
             border-radius: 12px;
             padding: 15px;
             font-size: 12px;
-            color: #80602b;
+            color: #1e40af;
             line-height: 1.7;
             margin-top: 23px;
         }
@@ -242,7 +256,7 @@
         .checkout-submit {
             display: block;
             width: 100%;
-            background: #553522;
+            background: #2563eb;
             color: #fff !important;
             border: none;
             border-radius: 11px;
@@ -256,13 +270,8 @@
         }
 
         .checkout-submit:hover {
-            background: #75492e;
+            background: #1d4ed8;
             transform: translateY(-2px);
-        }
-
-        .checkout-submit:disabled {
-            opacity: .6;
-            cursor: not-allowed;
         }
 
         .checkout-back {
@@ -271,17 +280,17 @@
             margin-top: 18px;
             font-size: 13px;
             font-weight: 600;
-            color: #927c6b;
+            color: #64748b;
         }
 
         .checkout-back:hover {
-            color: #493629;
+            color: #2563eb;
         }
 
         .checkout-error {
-            background: #fff0f0;
-            border: 1px solid #efcaca;
-            color: #a52c2c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
             padding: 15px 20px;
             border-radius: 12px;
             margin-bottom: 22px;
@@ -336,18 +345,13 @@
     </style>
 
     <div class="checkout-page">
-
         <div class="checkout-container">
 
-            {{-- JUDUL --}}
             <div class="checkout-heading">
                 <h1>Selesaikan Pesanan</h1>
-                <p>
-                    Periksa produk dan lengkapi informasi pengiriman.
-                </p>
+                <p>Periksa produk dan lengkapi informasi pengiriman.</p>
             </div>
 
-            {{-- NOTIFIKASI ERROR --}}
             @if ($errors->any())
                 <div class="checkout-error">
                     <strong>Periksa kembali data pesananmu:</strong>
@@ -358,7 +362,6 @@
                 </div>
             @endif
 
-            {{-- FORM CHECKOUT --}}
             <form
                 action="{{ route('user.checkout.store', $product) }}"
                 method="POST">
@@ -367,18 +370,15 @@
 
                 <div class="checkout-grid">
 
-                    {{-- KOLOM KIRI --}}
                     <div class="checkout-left">
 
                         {{-- DETAIL PRODUK --}}
                         <section class="checkout-card">
-
                             <div class="checkout-card-header">
                                 <h3>Produk yang Dibeli</h3>
                             </div>
 
                             <div class="checkout-card-body">
-
                                 <div class="checkout-product">
 
                                     @if ($product->imageUrl())
@@ -399,13 +399,11 @@
                                         </h4>
 
                                         <p class="checkout-product-info">
-                                            Kondisi:
-                                            {{ $product->condition }}
+                                            Kondisi: {{ $product->condition }}
                                         </p>
 
                                         <p class="checkout-product-info">
-                                            Stok tersedia:
-                                            {{ $product->stock }} barang
+                                            Stok tersedia: {{ $product->stock }} barang
                                         </p>
 
                                         <p class="checkout-product-price">
@@ -414,14 +412,11 @@
                                     </div>
 
                                 </div>
-
                             </div>
-
                         </section>
 
                         {{-- JUMLAH PEMBELIAN --}}
                         <section class="checkout-card">
-
                             <div class="checkout-card-body">
 
                                 <h3 class="text-lg font-bold mb-5">
@@ -447,12 +442,10 @@
                                 </p>
 
                             </div>
-
                         </section>
 
                         {{-- ALAMAT PENGIRIMAN --}}
                         <section class="checkout-card">
-
                             <div class="checkout-card-body">
 
                                 <h3 class="text-lg font-bold mb-5">
@@ -473,12 +466,10 @@
                                     class="checkout-input">{{ old('alamat_pengiriman') }}</textarea>
 
                             </div>
-
                         </section>
 
                         {{-- METODE PEMBAYARAN --}}
                         <section class="checkout-card">
-
                             <div class="checkout-card-body">
 
                                 <h3 class="text-lg font-bold mb-5">
@@ -490,17 +481,25 @@
                                     <input
                                         type="radio"
                                         name="metode_pembayaran"
-                                        value="transfer"
+                                        value="qris"
                                         required
-                                        {{ old('metode_pembayaran', 'transfer') === 'transfer' ? 'checked' : '' }}>
+                                        {{ old('metode_pembayaran', 'qris') === 'qris' ? 'checked' : '' }}>
 
                                     <div>
+                                        <span class="checkout-payment-tag">
+                                            PEMBAYARAN DIGITAL
+                                        </span>
+
                                         <p class="checkout-payment-title">
-                                            Transfer (Simulasi)
+                                            QRIS
                                         </p>
 
                                         <p class="checkout-payment-description">
-                                            Sistem membuat kode pembayaran otomatis. Setelah menekan tombol Saya Sudah Bayar, pengajuan pembayaran akan menunggu verifikasi Admin. Tidak perlu mengunggah foto bukti transfer.
+                                            Bayar menggunakan aplikasi mobile banking
+                                            atau dompet digital yang mendukung QRIS.
+                                            Setelah pesanan dibuat, kamu dapat melihat
+                                            instruksi pembayaran dan mengunggah bukti
+                                            pembayaran melalui halaman riwayat pesanan.
                                         </p>
                                     </div>
 
@@ -521,23 +520,22 @@
                                         </p>
 
                                         <p class="checkout-payment-description">
-                                            Pembayaran dilakukan ketika barang diterima oleh pembeli.
+                                            Pembayaran dilakukan ketika barang
+                                            diterima oleh pembeli.
                                         </p>
                                     </div>
 
                                 </label>
 
                             </div>
-
                         </section>
 
                     </div>
 
-                    {{-- KOLOM KANAN --}}
+                    {{-- RINGKASAN PESANAN --}}
                     <aside class="checkout-summary">
 
                         <section class="checkout-card">
-
                             <div class="checkout-card-body">
 
                                 <h3 class="text-lg font-bold mb-6">
@@ -574,35 +572,24 @@
                                     membuat pesanan.
                                 </div>
 
-                                {{-- TOMBOL SUBMIT --}}
-                                <button
-                                    type="submit"
-                                    class="checkout-submit">
-
+                                <button type="submit" class="checkout-submit">
                                     Buat Pesanan Sekarang
-
                                 </button>
 
                                 <a
                                     href="{{ route('catalog.show', $product) }}"
                                     class="checkout-back">
-
                                     ← Kembali ke Detail Produk
-
                                 </a>
 
                             </div>
-
                         </section>
 
                     </aside>
 
                 </div>
-
             </form>
-
         </div>
-
     </div>
 
     {{-- PERHITUNGAN TOTAL OTOMATIS --}}
@@ -623,14 +610,12 @@
             }
 
             function updateTotal() {
-
                 let jumlah = parseInt(jumlahInput.value) || 1;
 
                 if (jumlah < 1) jumlah = 1;
                 if (jumlah > stok) jumlah = stok;
 
                 jumlahInput.value = jumlah;
-
                 jumlahRingkasan.textContent = jumlah;
 
                 totalHarga.textContent = formatRupiah(
@@ -641,7 +626,6 @@
             jumlahInput.addEventListener('input', updateTotal);
 
             updateTotal();
-
         });
     </script>
 

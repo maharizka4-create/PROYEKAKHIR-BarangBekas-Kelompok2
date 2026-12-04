@@ -11,10 +11,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+
 class PembayaranController extends Controller
 {
     /**
-     * Menampilkan daftar pembayaran yang menunggu verifikasi.
+     * Menampilkan daftar pembayaran QRIS yang menunggu verifikasi.
      */
     public function index(): View
     {
@@ -23,7 +24,7 @@ class PembayaranController extends Controller
                 'items',
                 'payment'
             ])
-            ->where('metode_pembayaran', 'transfer')
+            ->where('metode_pembayaran', 'qris')
             ->whereHas('payment', function ($query) {
                 $query->where(
                     'status',
@@ -36,9 +37,8 @@ class PembayaranController extends Controller
         return view('admin.pembayaran.index', compact('orders'));
     }
 
-
     /**
-     * Menyetujui pembayaran Pembeli.
+     * Menyetujui pembayaran QRIS.
      */
     public function setujui(Order $order): RedirectResponse
     {
@@ -48,23 +48,19 @@ class PembayaranController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Pastikan pembayaran menggunakan transfer.
+            // Pastikan menggunakan QRIS.
             abort_unless(
-                $lockedOrder->metode_pembayaran === 'transfer',
+                $lockedOrder->metode_pembayaran === 'qris',
                 403,
-                'Pesanan ini bukan pembayaran transfer.'
+                'Pesanan ini bukan pembayaran QRIS.'
             );
 
-            // Pastikan pesanan masih menunggu pembayaran.
-            if (
-                $lockedOrder->status !== Order::MENUNGGU_PEMBAYARAN
-            ) {
+            if ($lockedOrder->status !== Order::MENUNGGU_PEMBAYARAN) {
                 throw ValidationException::withMessages([
                     'pembayaran' => 'Status pesanan sudah berubah dan tidak dapat diverifikasi.'
                 ]);
             }
 
-            // Ambil data pembayaran dan kunci barisnya.
             $payment = $lockedOrder->payment()
                 ->lockForUpdate()
                 ->first();
@@ -75,14 +71,19 @@ class PembayaranController extends Controller
                 ]);
             }
 
-            // Pastikan pembayaran menunggu verifikasi.
             if ($payment->status !== Payment::MENUNGGU_VERIFIKASI) {
                 throw ValidationException::withMessages([
                     'pembayaran' => 'Pembayaran sudah diproses sebelumnya.'
                 ]);
             }
 
-            // Perbarui data pembayaran.
+            // Pastikan bukti pembayaran sudah diunggah.
+            if (!$payment->bukti_pembayaran) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => 'Bukti pembayaran belum tersedia.'
+                ]);
+            }
+
             $payment->update([
                 'status' => Payment::DIBAYAR,
                 'catatan' => null,
@@ -90,7 +91,6 @@ class PembayaranController extends Controller
                 'diverifikasi_oleh' => auth()->id(),
             ]);
 
-            // Perbarui status pesanan.
             $lockedOrder->update([
                 'status' => Order::DIBAYAR,
                 'dibayar_pada' => now(),
@@ -99,13 +99,12 @@ class PembayaranController extends Controller
 
         return back()->with(
             'success',
-            'Pembayaran berhasil diverifikasi. Penjual sekarang dapat memproses pesanan.'
+            'Pembayaran QRIS berhasil diverifikasi. Penjual sekarang dapat memproses pesanan.'
         );
     }
 
-
     /**
-     * Menolak pengajuan pembayaran Pembeli.
+     * Menolak pengajuan pembayaran QRIS.
      */
     public function tolak(
         Request $request,
@@ -126,23 +125,18 @@ class PembayaranController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Pastikan pembayaran menggunakan transfer.
             abort_unless(
-                $lockedOrder->metode_pembayaran === 'transfer',
+                $lockedOrder->metode_pembayaran === 'qris',
                 403,
-                'Pesanan ini bukan pembayaran transfer.'
+                'Pesanan ini bukan pembayaran QRIS.'
             );
 
-            // Pastikan pesanan masih menunggu pembayaran.
-            if (
-                $lockedOrder->status !== Order::MENUNGGU_PEMBAYARAN
-            ) {
+            if ($lockedOrder->status !== Order::MENUNGGU_PEMBAYARAN) {
                 throw ValidationException::withMessages([
                     'pembayaran' => 'Pesanan sudah diproses dan tidak dapat ditolak.'
                 ]);
             }
 
-            // Ambil data pembayaran.
             $payment = $lockedOrder->payment()
                 ->lockForUpdate()
                 ->first();
@@ -153,14 +147,12 @@ class PembayaranController extends Controller
                 ]);
             }
 
-            // Pastikan pembayaran menunggu verifikasi.
             if ($payment->status !== Payment::MENUNGGU_VERIFIKASI) {
                 throw ValidationException::withMessages([
                     'pembayaran' => 'Pengajuan pembayaran sudah diproses sebelumnya.'
                 ]);
             }
 
-            // Simpan penolakan dan alasan Admin.
             $payment->update([
                 'status' => Payment::DITOLAK,
                 'catatan' => $validated['catatan'],
@@ -168,13 +160,13 @@ class PembayaranController extends Controller
                 'diverifikasi_oleh' => auth()->id(),
             ]);
 
-            // Status pesanan tetap menunggu pembayaran.
-            // Pembeli dapat mengajukan pembayaran kembali.
+            // Pesanan tetap menunggu pembayaran.
+            // Pembeli dapat mengunggah ulang bukti pembayaran.
         });
 
         return back()->with(
             'success',
-            'Pengajuan pembayaran berhasil ditolak. Pembeli dapat mengajukan pembayaran kembali.'
+            'Pengajuan pembayaran QRIS berhasil ditolak. Pembeli dapat mengunggah ulang bukti pembayaran.'
         );
     }
 }
