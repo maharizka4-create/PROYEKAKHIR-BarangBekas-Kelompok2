@@ -1,7 +1,4 @@
-
-@extends('layouts.app')
-
-@section('content')
+<x-admin-keuangan-layout title="Pengaturan QRIS - SEKENOVA" header="Pengaturan QRIS">
 <div class="min-h-screen bg-slate-50 p-6">
 
     <div class="mx-auto max-w-4xl">
@@ -102,4 +99,4 @@
 
     </div>
 </div>
-@endsection
+</x-admin-keuangan-layout>

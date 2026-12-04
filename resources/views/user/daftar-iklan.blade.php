@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -25,11 +24,6 @@
 
             <p class="text-slate-600 mt-3">
                 Pilih barang milikmu yang akan dipromosikan.
-            </p>
-
-            {{-- INFORMASI AKUN SEMENTARA UNTUK PEMERIKSAAN --}}
-            <p class="text-sm text-red-600 mt-2">
-                Debug akun: {{ auth()->id() }} - {{ auth()->user()->email }}
             </p>
         </div>
 

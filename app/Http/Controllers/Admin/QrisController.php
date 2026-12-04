@@ -13,7 +13,7 @@ class QrisController extends Controller
         $qris = null;
 
         if (Storage::disk('public')->exists('pengaturan/qris.png')) {
-            $qris = asset('storage/pengaturan/qris.png');
+            $qris = asset('storage/pengaturan/qris.png'). '?v=' . Storage::disk('public')->lastModified('pengaturan/qris.png');
         }
 
         return view('admin-keuangan.qris.index', compact('qris'));

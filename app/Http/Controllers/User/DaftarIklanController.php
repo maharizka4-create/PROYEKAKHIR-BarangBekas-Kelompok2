@@ -26,8 +26,8 @@ class DaftarIklanController extends Controller
 
         $qris = Storage::disk('public')->exists('pengaturan/qris.png')
             ? asset('storage/pengaturan/qris.png')
+                . '?v=' . Storage::disk('public')->lastModified('pengaturan/qris.png')
             : null;
-
         return view('user.iklan-saya', compact('ads', 'qris'));
     }
 

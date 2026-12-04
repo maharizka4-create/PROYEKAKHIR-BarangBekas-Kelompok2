@@ -139,7 +139,7 @@
                                     Status Pembayaran
                                 </p>
                                 <p class="text-base font-bold text-blue-950 mt-2">
-                                    @if($ad->payment_status === 'dibayar')
+                                    @if($ad->payment_status === 'dibayar' || in_array($ad->status, ['menunggu_verifikasi', 'aktif', 'selesai']))
                                         Pembayaran Terverifikasi
                                     @elseif($sudahUpload)
                                         Menunggu Verifikasi Admin Keuangan
@@ -159,9 +159,13 @@
                             && !$sudahUpload
                         )
 
-                            <div class="mt-6 rounded-xl bg-blue-50
-                                        border border-blue-200 p-5">
-
+                        <div class="mt-6 rounded-xl bg-blue-50 border border-blue-200 p-5">
+                                @if($ad->payment_status === 'ditolak')
+                                    <div class="mb-4 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-800">
+                                        <strong>Bukti pembayaran sebelumnya ditolak Admin Keuangan.</strong>
+                                        Periksa nominal pembayaran, lalu unggah ulang bukti yang valid.
+                                    </div>
+                                @endif
                                 <h3 class="font-bold text-blue-950 text-lg">
                                     Pembayaran Paket Iklan dengan QRIS
                                 </h3>
@@ -189,7 +193,7 @@
                                         >
 
                                         <p class="text-xs text-slate-500 mt-3">
-                                            Pastikan nominal pembayaran sesuai harga paket iklan.
+                                            Ketik nominal Rp{{ number_format($ad->price, 0, ',', '.') }} saat membayar, lalu simpan bukti pembayarannya (screenshot).
                                         </p>
                                     </div>
                                 @else
