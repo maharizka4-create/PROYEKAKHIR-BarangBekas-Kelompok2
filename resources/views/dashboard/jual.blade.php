@@ -89,38 +89,6 @@
                 </div>
             </section>
 
-
-            {{-- NAVIGASI CEPAT --}}
-            <section class="relative z-10 flex flex-wrap items-center gap-3 pt-7">
-
-                <a href="{{ route('user.products.index') }}"
-                    class="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-bold text-blue-900 shadow-sm transition hover:-translate-y-1 hover:border-blue-400 hover:bg-blue-50">
-                    <span>▣</span>
-                    Barang Saya
-                </a>
-
-                <a href="{{ route('user.sales.orders.index') }}"
-                    class="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-bold text-blue-900 shadow-sm transition hover:-translate-y-1 hover:border-blue-400 hover:bg-blue-50">
-
-                    <span>▤</span>
-                    Pesanan Masuk
-
-                    @if ($perluDikirim > 0)
-                        <span class="rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">
-                            {{ $perluDikirim }}
-                        </span>
-                    @endif
-                </a>
-
-                <a href="{{ route('user.iklan.index') }}"
-                    class="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-bold text-blue-900 shadow-sm transition hover:-translate-y-1 hover:border-blue-400 hover:bg-blue-50">
-
-                    <span>◈</span>
-                    Iklan Saya
-                </a>
-
-            </section>
-
             {{-- STATISTIK --}}
             <section class="mt-2">
                 <div class="mb-5">
@@ -412,28 +380,6 @@
                             </a>
                         </div>
                     </section>
-
-                    {{-- PROFIL --}}
-                    <a href="{{ route('profile.edit') }}"
-                        class="group block rounded-2xl border border-blue-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-md">
-
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl">
-                                👤
-                            </div>
-
-                            <div class="min-w-0">
-                                <p class="font-extrabold text-blue-950">Profil Saya</p>
-                                <p class="mt-1 text-xs text-slate-500">
-                                    Kelola informasi akun.
-                                </p>
-                            </div>
-
-                            <span class="ml-auto font-bold text-blue-700 transition group-hover:translate-x-1">
-                                →
-                            </span>
-                        </div>
-                    </a>
 
                 </aside>
             </div>

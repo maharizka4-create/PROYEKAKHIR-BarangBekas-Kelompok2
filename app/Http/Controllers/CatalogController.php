@@ -23,7 +23,6 @@ class CatalogController extends Controller
                 'Sepatu',
                 'Tas',
                 'Jaket',
-                'Lainnya',
             ],
 
             'Elektronik' => [
@@ -32,14 +31,12 @@ class CatalogController extends Controller
                 'Tablet',
                 'Komputer',
                 'Aksesori Elektronik',
-                'Lainnya',
             ],
 
             'Kendaraan' => [
                 'Mobil',
                 'Motor',
                 'Sepeda',
-                'Lainnya',
             ],
 
             'Buku' => [
@@ -47,7 +44,6 @@ class CatalogController extends Controller
                 'Komik',
                 'Buku Pelajaran',
                 'Buku Pengetahuan',
-                'Lainnya',
             ],
 
             'Peralatan Olahraga' => [
@@ -55,7 +51,6 @@ class CatalogController extends Controller
                 'Basket',
                 'Badminton',
                 'Fitness',
-                'Peralatan Olahraga Lainnya',
             ],
         ];
     }
