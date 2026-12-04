@@ -13,7 +13,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        
         * {
             margin: 0;
             padding: 0;
@@ -113,16 +112,6 @@
             padding-bottom: 4px;
         }
 
-        .breadcrumb {
-            padding: 30px 0;
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .breadcrumb a:hover {
-            color: #123ba5;
-        }
-
         .detail-card {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -131,7 +120,7 @@
             padding: 35px;
             border: 1px solid #e2e8f0;
             border-radius: 20px;
-            margin-bottom: 24px;
+            margin: 30px 0 24px;
             box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
         }
 
@@ -209,6 +198,14 @@
             color: #172554;
         }
 
+        .status-available {
+            color: #059669;
+        }
+
+        .status-unavailable {
+            color: #dc2626;
+        }
+
         .description-title {
             font-size: 17px;
             margin-bottom: 12px;
@@ -254,6 +251,7 @@
 
         .buy-button:hover {
             background: #1d4ed8;
+            color: white;
             transform: translateY(-2px);
         }
 
@@ -264,6 +262,7 @@
 
         .chat-button:hover {
             background: #0d8581;
+            color: white;
             transform: translateY(-2px);
         }
 
@@ -276,13 +275,19 @@
             background: #dbeafe;
         }
 
+        .disabled-button {
+            background: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
         .owner-message {
             font-size: 13px;
             color: #64748b;
             font-weight: 600;
         }
 
-        /* KARTU INFORMASI PENJUAL */
         .seller-card {
             background: white;
             padding: 28px 35px;
@@ -406,7 +411,8 @@
 
 @php
     $penjual = $product->penjual;
-    $lokasi  = $penjual?->approx_location;
+    $lokasi = $penjual?->approx_location;
+    $produkTersedia = $product->status === 'approved';
 @endphp
 
 <header>
@@ -445,7 +451,6 @@
     <section class="detail-card">
 
         <div class="product-image">
-
             @if ($product->imageUrl())
                 <img
                     src="{{ $product->imageUrl() }}"
@@ -455,7 +460,6 @@
             @else
                 <span>Foto belum tersedia</span>
             @endif
-
         </div>
 
         <div class="product-info">
@@ -488,10 +492,8 @@
                 <div class="info-row">
                     <span class="info-label">Status Produk</span>
 
-                    <span class="info-value">
-                        {{ $product->status === 'approved' && $product->stock > 0
-                            ? 'Tersedia'
-                            : 'Tidak Tersedia' }}
+                    <span class="info-value {{ $produkTersedia ? 'status-available' : 'status-unavailable' }}">
+                        {{ $produkTersedia ? 'Tersedia' : 'Tidak Tersedia' }}
                     </span>
                 </div>
 
@@ -501,48 +503,54 @@
                 Deskripsi Barang
             </h3>
 
-            <p class="description">
-                {{ $product->description }}
-            </p>
+            <p class="description">{{ $product->description }}</p>
 
             <div class="action-buttons">
 
                 @auth
                     @if ((int) auth()->id() !== (int) $product->user_id)
 
-                    <a href="{{ route('user.checkout', $product) }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-blue-700 bg-blue-700 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-blue-800">
-                        🛒 Beli Sekarang
-                    </a>
+                        @if ($produkTersedia)
+                            <a href="{{ route('user.checkout', $product) }}"
+                               class="buy-button">
+                                🛒 Beli Sekarang
+                            </a>
+                        @else
+                            <span class="buy-button disabled-button">
+                                Barang Tidak Tersedia
+                            </span>
+                        @endif
 
                         <a href="{{ route('user.chat.start', $product) }}"
-                          class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-teal-600 bg-teal-600 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-teal-700">
-                        💬 Chat Penjual
-                    </a>
+                           class="chat-button">
+                            💬 Chat Penjual
+                        </a>
 
                     @else
-
                         <p class="owner-message">
                             Ini adalah produk milikmu sendiri.
                         </p>
-
                     @endif
+
                 @else
 
-                    <a href="{{ route('login') }}"
-                    class="buy-button">
-                        🛒 Beli Sekarang
-                    </a>
+                    @if ($produkTersedia)
+                        <a href="{{ route('login') }}" class="buy-button">
+                            🛒 Beli Sekarang
+                        </a>
+                    @else
+                        <span class="buy-button disabled-button">
+                            Barang Tidak Tersedia
+                        </span>
+                    @endif
 
-                    <a href="{{ route('login') }}"
-                    class="chat-button">
+                    <a href="{{ route('login') }}" class="chat-button">
                         💬 Hubungi Penjual
                     </a>
 
                 @endauth
 
-                <a href="{{ route('catalog.index') }}"
-                class="back-button">
+                <a href="{{ route('catalog.index') }}" class="back-button">
                     Kembali ke Katalog
                 </a>
 
@@ -554,10 +562,13 @@
 
     {{-- INFORMASI PENJUAL --}}
     <section class="seller-card">
-        <h3>Informasi penjual</h3>
+
+        <h3>Informasi Penjual</h3>
 
         @if ($penjual)
+
             <div class="seller-profile">
+
                 <div class="seller-avatar">
                     @if ($penjual->profile_photo_url)
                         <img src="{{ $penjual->profile_photo_url }}" alt="{{ $penjual->name }}">
@@ -567,22 +578,32 @@
                 </div>
 
                 <div>
-                    <div class="seller-name">{{ $penjual->name }}</div>
+                    <div class="seller-name">
+                        {{ $penjual->name }}
+                    </div>
+
                     <div class="seller-meta">
                         Bergabung sejak {{ $penjual->created_at?->translatedFormat('F Y') ?? '-' }}
                     </div>
                 </div>
+
             </div>
 
             @if ($lokasi)
                 <div id="map-penjual"></div>
                 <p class="seller-note">Perkiraan lokasi penjual</p>
             @else
-                <p class="seller-note" style="margin-top:16px;">Penjual belum mengisi lokasi.</p>
+                <p class="seller-note" style="margin-top:16px;">
+                    Penjual belum mengisi lokasi.
+                </p>
             @endif
+
         @else
-            <p class="seller-note">Data penjual tidak ditemukan.</p>
+            <p class="seller-note">
+                Data penjual tidak ditemukan.
+            </p>
         @endif
+
     </section>
 
 </main>
@@ -594,30 +615,36 @@
 @if (!empty($lokasi))
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const pos = [{{ $lokasi['lat'] }}, {{ $lokasi['lng'] }}];
+        document.addEventListener('DOMContentLoaded', function () {
 
-        const map = L.map('map-penjual', {
-            zoomControl: false,
-            dragging: false,
-            scrollWheelZoom: false,
-            doubleClickZoom: false,
-            touchZoom: false
-        }).setView(pos, 13);
+            const pos = [
+                {{ $lokasi['lat'] }},
+                {{ $lokasi['lng'] }}
+            ];
 
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap'
-        }).addTo(map);
+            const map = L.map('map-penjual', {
+                zoomControl: false,
+                dragging: false,
+                scrollWheelZoom: false,
+                doubleClickZoom: false,
+                touchZoom: false
+            }).setView(pos, 13);
 
-        L.circle(pos, {
-            radius: 800,
-            color: '#123ba5',
-            fillColor: '#60a5fa',
-            fillOpacity: 0.25
-        }).addTo(map);
-    });
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            L.circle(pos, {
+                radius: 800,
+                color: '#123ba5',
+                fillColor: '#60a5fa',
+                fillOpacity: 0.25
+            }).addTo(map);
+
+        });
     </script>
 @endif
 
