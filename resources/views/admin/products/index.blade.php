@@ -167,18 +167,6 @@
                                             Detail
                                         </a>
 
-                                        <form action="{{ route('admin.products.destroy', $p) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Yakin ingin menghapus barang ini?');">
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                    class="inline-flex items-center rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700">
-                                                Hapus
-                                            </button>
-                                        </form>
-
                                     </div>
                                 </td>
 
