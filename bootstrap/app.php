@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
         // Izinkan halaman web yang sudah login memanggil API dengan sesi yang sama
         $middleware->statefulApi();
 

@@ -186,12 +186,14 @@
                                 </p>
 
                                 <a
-                                    href="{{ asset('storage/' . $payment->bukti_pembayaran) }}"
+                                    href="{{ \Illuminate\Support\Facades\Storage::disk('supabase')
+                                    ->url($payment->bukti_pembayaran) }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
                                     <img
-                                        src="{{ asset('storage/' . $payment->bukti_pembayaran) }}"
+                                        src="{{ \Illuminate\Support\Facades\Storage::disk('supabase')
+                                        ->url($payment->bukti_pembayaran) }}"
                                         alt="Bukti pembayaran QRIS"
                                         class="max-h-96 w-auto rounded-xl border border-slate-200 object-contain"
                                     >

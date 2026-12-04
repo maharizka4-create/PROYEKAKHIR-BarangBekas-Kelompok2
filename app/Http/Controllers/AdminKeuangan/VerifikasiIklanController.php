@@ -128,7 +128,7 @@ class VerifikasiIklanController extends Controller
         }
 
         if ($oldPath) {
-            Storage::disk('public')->delete($oldPath);
+            Storage::disk('supabase')->delete($oldPath);
         }
 
         return back()->with(

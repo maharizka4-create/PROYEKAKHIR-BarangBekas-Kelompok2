@@ -236,10 +236,10 @@
                                                 Scan QRIS berikut untuk melakukan pembayaran.
                                             </p>
 
-                                            @if(\Illuminate\Support\Facades\Storage::disk('public')->exists('pengaturan/qris.png'))
+                                            @if(\Illuminate\Support\Facades\Storage::disk('supabase')->exists('pengaturan/qris.png'))
                                                 <div class="mt-4 flex justify-center">
                                                     <img
-                                                        src="{{ asset('storage/pengaturan/qris.png') }}"
+                                                        src="{{ \Illuminate\Support\Facades\Storage::disk('supabase')->url('pengaturan/qris.png') }}"
                                                         alt="QRIS SEKENOVA"
                                                         class="w-full max-w-xs rounded-xl border border-blue-200 bg-white p-3 shadow-sm">
                                                 </div>
@@ -304,7 +304,7 @@
                                             </p>
 
                                             @if($payment->bukti_pembayaran)
-                                                <img src="{{ asset('storage/' . $payment->bukti_pembayaran) }}"
+                                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('supabase')->url($payment->bukti_pembayaran) }}"
                                                      alt="Bukti pembayaran"
                                                      class="mt-4 w-full max-w-xs rounded-xl border border-blue-200">
                                             @endif

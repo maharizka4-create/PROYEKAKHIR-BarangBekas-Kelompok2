@@ -24,9 +24,8 @@ class DaftarIklanController extends Controller
             ->orderByDesc('created_at')
             ->paginate(10);
 
-        $qris = Storage::disk('public')->exists('pengaturan/qris.png')
-            ? asset('storage/pengaturan/qris.png')
-                . '?v=' . Storage::disk('public')->lastModified('pengaturan/qris.png')
+        $qris = Storage::disk('supabase')->exists('pengaturan/qris.png')
+            ? Storage::disk('supabase')->url('pengaturan/qris.png')
             : null;
         return view('user.iklan-saya', compact('ads', 'qris'));
     }
@@ -189,7 +188,7 @@ class DaftarIklanController extends Controller
             }
 
             $path = $request->file('bukti_pembayaran')
-                ->store('ads/bukti-pembayaran', 'public');
+                ->store('ads/bukti-pembayaran', 'supabase');
 
             DB::table('ads')
                 ->where('id', $lockedAd->id)

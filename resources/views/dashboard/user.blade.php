@@ -359,29 +359,26 @@
             ],
         ];
 
-        $getImageUrl = function ($image) {
-            if (! $image) {
-                return null;
-            }
+            $getImageUrl = function ($image) {
+                if (! $image) {
+                    return null;
+                }
 
-            if (filter_var($image, FILTER_VALIDATE_URL)) {
-                return $image;
-            }
+                if (filter_var($image, FILTER_VALIDATE_URL)) {
+                    return $image;
+                }
 
-            if (str_starts_with($image, 'images/')) {
-                return asset($image);
-            }
+                if (str_starts_with($image, 'images/')) {
+                    return asset($image);
+                }
 
-            if (file_exists(public_path('storage/' . $image))) {
-                return asset('storage/' . $image);
-            }
-
-            try {
-                return \Illuminate\Support\Facades\Storage::disk('supabase')->url($image);
-            } catch (\Throwable) {
-                return asset('storage/' . $image);
-            }
-        };
+                try {
+                    return \Illuminate\Support\Facades\Storage::disk('supabase')
+                        ->url($image);
+                } catch (\Throwable $e) {
+                    return null;
+                }
+            };
     @endphp
 
     {{-- NAVBAR --}}
