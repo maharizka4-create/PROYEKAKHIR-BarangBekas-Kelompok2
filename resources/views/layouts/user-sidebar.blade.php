@@ -1,6 +1,20 @@
 @php
     $u = auth()->user();
+    
+    $fotoProfil = null;
 
+    if ($u && $u->profile_photo) {
+        if (filter_var($u->profile_photo, FILTER_VALIDATE_URL)) {
+            $fotoProfil = $u->profile_photo;
+        } else {
+            try {
+                $fotoProfil = \Illuminate\Support\Facades\Storage::disk('supabase')
+                    ->url($u->profile_photo);
+            } catch (\Throwable $e) {
+                $fotoProfil = null;
+            }
+        }
+    }
     $menus = [
         ['Home', 'home', 'home', 'home', false],
         ['Katalog Barang', 'catalog.index', 'catalog.*', 'shopping-bag', false],
@@ -74,9 +88,15 @@
             <div class="flex min-w-0 items-center gap-3">
 
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center
-                            rounded-full bg-white text-blue-900 font-bold">
-                    {{ strtoupper(substr($u->name, 0, 1)) }}
-                </div>
+                            overflow-hidden rounded-full bg-white text-blue-900 font-bold">
+                    @if ($fotoProfil)
+                        <img src="{{ $fotoProfil }}"
+                             alt="Foto profil {{ $u->name }}"
+                             class="h-full w-full object-cover">
+                    @else
+                        {{ strtoupper(substr($u->name, 0, 1)) }}
+                    @endif
+                </div>  
 
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-bold text-white">
