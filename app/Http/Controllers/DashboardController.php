@@ -33,11 +33,10 @@ class DashboardController extends Controller
 
             'totalPesanan' => Order::count(),
 
-            'pendapatan' => Order::whereIn('status', [
-                Order::DIBAYAR,
-                Order::DIKIRIM,
-                Order::SELESAI,
-            ])->sum('total_harga'),
+            // Pendapatan hanya dihitung setelah COD selesai
+            'pendapatan' => Order::where('metode_pembayaran', 'cod')
+                ->where('status', Order::SELESAI)
+                ->sum('total_harga'),
 
             'barangMenunggu' => Product::with('penjual')
                 ->where('status', Product::MENUNGGU)
@@ -60,28 +59,21 @@ class DashboardController extends Controller
     // DASHBOARD ADMIN KEUANGAN
     public function adminKeuangan()
     {
-        $statusBerhasil = [
-            Order::DIBAYAR,
-            Order::DIKIRIM,
-            Order::SELESAI,
-        ];
+        // Transaksi COD yang benar-benar selesai
+        $pesananCodSelesai = Order::where('metode_pembayaran', 'cod')
+            ->where('status', Order::SELESAI);
 
         $totalTransaksi = Order::count();
 
-        $menungguVerifikasi = Order::where(
-            'status',
-            Order::MENUNGGU_PEMBAYARAN
-        )->count();
+        // COD tidak membutuhkan verifikasi admin keuangan
+        $menungguVerifikasi = Order::where('metode_pembayaran', 'qris')
+            ->where('status', Order::MENUNGGU_PEMBAYARAN)
+            ->count();
 
-        $transaksiBerhasil = Order::whereIn(
-            'status',
-            $statusBerhasil
-        )->count();
+        $transaksiBerhasil = (clone $pesananCodSelesai)->count();
 
-        $totalPendapatan = Order::whereIn(
-            'status',
-            $statusBerhasil
-        )->sum('total_harga');
+        $totalPendapatan = (clone $pesananCodSelesai)
+            ->sum('total_harga');
 
         $transaksiTerbaru = Order::with('user')
             ->latest()
@@ -97,12 +89,16 @@ class DashboardController extends Controller
         ));
     }
 
-    // DASHBOARD PENJUAL (juga dipakai sebagai DASBOR JUAL untuk akun user)
+    // DASHBOARD PENJUAL
+    // Juga dipakai sebagai DASHBOARD JUAL untuk akun user
     public function penjual()
     {
         $user = auth()->user();
 
+        // ========================================
         // STATISTIK PRODUK
+        // ========================================
+
         $produk = Product::where('user_id', $user->id);
 
         $totalProduk = (clone $produk)->count();
@@ -119,18 +115,15 @@ class DashboardController extends Controller
             ->where('status', Product::DITOLAK)
             ->count();
 
-        // Menghitung produk yang sudah pernah terjual
+        // Produk terjual dihitung setelah COD selesai
         $produkTerjual = OrderItem::query()
             ->where('penjual_id', $user->id)
             ->whereHas('order', function ($query) {
-                $query->whereIn('status', [
-                    Order::DIBAYAR,
-                    Order::DIKIRIM,
-                    Order::SELESAI,
-        ]);
-    })
-    ->distinct()
-    ->count('product_id');
+                $query->where('metode_pembayaran', 'cod')
+                    ->where('status', Order::SELESAI);
+            })
+            ->distinct()
+            ->count('product_id');
 
         $produkTerbaru = (clone $produk)
             ->latest()
@@ -143,7 +136,10 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
+        // ========================================
         // PESANAN MILIK PENJUAL
+        // ========================================
+
         $pesananSaya = fn () => Order::whereHas(
             'items',
             fn ($q) => $q->where('penjual_id', $user->id)
@@ -154,12 +150,13 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        // PESANAN COD YANG SIAP DIPROSES
+        // COD bisa langsung diproses tanpa verifikasi admin
         $codSiapKirim = $pesananSaya()
             ->where('metode_pembayaran', 'cod')
             ->where('status', Order::MENUNGGU_PEMBAYARAN)
             ->count();
 
+        // Masukkan pesanan COD siap kirim ke kategori siap diproses
         $pesananPerStatus = $pesananPerStatus->merge([
             Order::DIBAYAR =>
                 (int) ($pesananPerStatus[Order::DIBAYAR] ?? 0)
@@ -202,18 +199,23 @@ class DashboardController extends Controller
 
         $totalPesanan = $pesananSaya()->count();
 
+        // ========================================
         // TOTAL PENDAPATAN PENJUAL
+        // ========================================
+
+        // Pendapatan baru masuk setelah pembeli menyelesaikan COD
         $totalPendapatan = OrderItem::where('penjual_id', $user->id)
             ->whereHas('order', function ($query) {
-                $query->whereIn('status', [
-                    Order::DIBAYAR,
-                    Order::DIKIRIM,
-                    Order::SELESAI,
-                ]);
+                $query->where('metode_pembayaran', 'cod')
+                    ->where('status', Order::SELESAI);
             })
             ->sum('subtotal');
 
+        // ========================================
         // STATISTIK IKLAN
+        // QRIS IKLAN TETAP SEPERTI SEMULA
+        // ========================================
+
         $iklanSaya = Ad::where('user_id', $user->id);
 
         $totalIklan = (clone $iklanSaya)->count();
@@ -237,7 +239,10 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
-        // Akun user memakai tampilan "Jual", akun penjual lama memakai tampilan lama
+        // ========================================
+        // PILIH TAMPILAN DASHBOARD
+        // ========================================
+
         $tampilan = request()->routeIs('user.*')
             ? 'dashboard.jual'
             : 'dashboard.penjual';
@@ -278,7 +283,6 @@ class DashboardController extends Controller
             ->where('status', Ad::AKTIF)
             ->whereHas('product', function ($query) {
                 $query->where('status', Product::DISETUJUI);
-
             })
             ->whereNotNull('starts_at')
             ->where('starts_at', '<=', now())

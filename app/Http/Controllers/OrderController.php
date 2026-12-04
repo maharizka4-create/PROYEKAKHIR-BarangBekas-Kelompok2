@@ -16,13 +16,11 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    // =========================================
     // MENAMPILKAN HALAMAN CHECKOUT
-    // =========================================
     public function create(Product $product): View
     {
         abort_unless(
-            $product->status === 'approved' && $product->stock > 0,
+            $product->status === 'approved',
             404,
             'Produk tidak tersedia.'
         );
@@ -36,18 +34,19 @@ class OrderController extends Controller
         return view('orders.checkout', compact('product'));
     }
 
-    // =========================================
-    // MENYIMPAN PESANAN DAN PEMBAYARAN
-    // =========================================
+    // CHECKOUT BARANG: COD SAJA, JUMLAH SELALU 1
+    // STOK TIDAK DIKURANGI
     public function store(
         Request $request,
         Product $product
     ): RedirectResponse {
 
         $data = $request->validate([
-            'jumlah' => ['required', 'integer', 'min:1'],
-            'alamat_pengiriman' => ['required', 'string', 'max:2000'],
-            'metode_pembayaran' => ['required', 'in:qris,cod'],
+            'alamat_pengiriman' => [
+                'required',
+                'string',
+                'max:2000',
+            ],
         ]);
 
         $order = DB::transaction(function () use (
@@ -59,12 +58,9 @@ class OrderController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (
-                $lockedProduct->status !== 'approved' ||
-                $lockedProduct->stock < $data['jumlah']
-            ) {
+            if ($lockedProduct->status !== 'approved') {
                 throw ValidationException::withMessages([
-                    'produk' => 'Produk tidak tersedia atau stok tidak mencukupi.',
+                    'produk' => 'Produk tidak tersedia.',
                 ]);
             }
 
@@ -78,8 +74,8 @@ class OrderController extends Controller
             }
 
             $harga = (int) round((float) $lockedProduct->price);
-            $jumlah = (int) $data['jumlah'];
-            $subtotal = $harga * $jumlah;
+            $jumlah = 1;
+            $subtotal = $harga;
 
             $order = Order::create([
                 'kode' => 'SKN-' . now()->format('YmdHis')
@@ -87,7 +83,7 @@ class OrderController extends Controller
                 'user_id' => $request->user()->id,
                 'total_harga' => $subtotal,
                 'status' => Order::MENUNGGU_PEMBAYARAN,
-                'metode_pembayaran' => $data['metode_pembayaran'],
+                'metode_pembayaran' => 'cod',
                 'alamat_pengiriman' => $data['alamat_pengiriman'],
             ]);
 
@@ -101,19 +97,16 @@ class OrderController extends Controller
                 'subtotal' => $subtotal,
             ]);
 
-            // Membuat data pembayaran QRIS.
-            if ($data['metode_pembayaran'] === 'qris') {
-                Payment::create([
-                    'order_id' => $order->id,
-                    'kode' => 'PAY-' . now()->format('ymd')
-                        . '-' . Str::upper(Str::random(8)),
-                    'metode_pembayaran' => 'qris',
-                    'nominal' => $subtotal,
-                    'status' => Payment::MENUNGGU_PEMBAYARAN,
-                ]);
-            }
+            Payment::create([
+                'order_id' => $order->id,
+                'kode' => 'PAY-' . now()->format('ymd')
+                    . '-' . Str::upper(Str::random(8)),
+                'metode_pembayaran' => 'cod',
+                'nominal' => $subtotal,
+                'status' => Payment::MENUNGGU_PEMBAYARAN,
+            ]);
 
-            $lockedProduct->decrement('stock', $jumlah);
+            // Stok sengaja tidak dikurangi.
 
             return $order;
         });
@@ -122,13 +115,11 @@ class OrderController extends Controller
             ->route('user.orders.index')
             ->with(
                 'success',
-                'Pesanan berhasil dibuat. Kode pesanan: ' . $order->kode
+                'Pesanan COD berhasil dibuat. Kode pesanan: ' . $order->kode
             );
     }
 
-    // =========================================
-    // PEMBELI MENGAJUKAN VERIFIKASI PEMBAYARAN
-    // =========================================
+    // PENGAJUAN BUKTI QRIS UNTUK PESANAN LAMA
     public function ajukanPembayaran(
         Request $request,
         Order $order
@@ -154,7 +145,6 @@ class OrderController extends Controller
 
         try {
             DB::transaction(function () use ($order, $path) {
-
                 $lockedOrder = Order::whereKey($order->id)
                     ->lockForUpdate()
                     ->firstOrFail();
@@ -199,7 +189,6 @@ class OrderController extends Controller
                     ]);
                 }
 
-                // Hapus bukti lama jika pembeli mengajukan ulang.
                 if ($payment->bukti_pembayaran) {
                     Storage::disk('public')->delete(
                         $payment->bukti_pembayaran
@@ -226,9 +215,7 @@ class OrderController extends Controller
         );
     }
 
-    // =========================================
-    // MENAMPILKAN RIWAYAT PEMBELIAN
-    // =========================================
+    // RIWAYAT PEMBELIAN USER
     public function index(Request $request): View
     {
         $orders = Order::with([
@@ -242,9 +229,7 @@ class OrderController extends Controller
         return view('user.orders.index', compact('orders'));
     }
 
-    // =========================================
-    // KONFIRMASI BARANG SUDAH DITERIMA
-    // =========================================
+    // USER KONFIRMASI BARANG DITERIMA DAN PEMBAYARAN COD
     public function konfirmasiDiterima(
         Request $request,
         Order $order
@@ -257,7 +242,6 @@ class OrderController extends Controller
         );
 
         DB::transaction(function () use ($order) {
-
             $lockedOrder = Order::whereKey($order->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -268,14 +252,40 @@ class OrderController extends Controller
                 ]);
             }
 
+            if ($lockedOrder->metode_pembayaran !== 'cod') {
+                throw ValidationException::withMessages([
+                    'pembayaran' => 'Konfirmasi ini hanya untuk pesanan COD.',
+                ]);
+            }
+
+            $payment = Payment::where('order_id', $lockedOrder->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$payment) {
+                $payment = Payment::create([
+                    'order_id' => $lockedOrder->id,
+                    'kode' => 'PAY-' . now()->format('ymd')
+                        . '-' . Str::upper(Str::random(8)),
+                    'metode_pembayaran' => 'cod',
+                    'nominal' => $lockedOrder->total_harga,
+                    'status' => Payment::MENUNGGU_PEMBAYARAN,
+                ]);
+            }
+
+            $payment->update([
+                'metode_pembayaran' => 'cod',
+                'nominal' => $lockedOrder->total_harga,
+                'status' => Payment::DIBAYAR,
+                'diajukan_pada' => now(),
+                'diverifikasi_pada' => now(),
+                'catatan' => null,
+            ]);
+
             $lockedOrder->update([
                 'status' => Order::SELESAI,
                 'diterima_pada' => now(),
-
-                'dibayar_pada' =>
-                    $lockedOrder->metode_pembayaran === 'cod'
-                        ? now()
-                        : $lockedOrder->dibayar_pada,
+                'dibayar_pada' => now(),
             ]);
         });
 
@@ -283,7 +293,7 @@ class OrderController extends Controller
             ->route('user.orders.index')
             ->with(
                 'success',
-                'Terima kasih! Pesanan berhasil dikonfirmasi sudah diterima.'
+                'Pembelian COD berhasil! Terima kasih sudah berbelanja di SEKENOVA.'
             );
     }
 }

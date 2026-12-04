@@ -1,3 +1,4 @@
+
 <x-app-layout>
     <x-slot name="header">
         <div class="rounded-2xl bg-gradient-to-r from-blue-950 via-blue-800 to-blue-600 px-5 py-5 text-white shadow-md">
@@ -40,7 +41,6 @@
                 </div>
 
                 @forelse($orders as $order)
-
                     <div class="mb-5 rounded-2xl border border-blue-100 bg-slate-50 p-5">
 
                         {{-- INFORMASI PESANAN --}}
@@ -71,9 +71,23 @@
                             </div>
 
                             <div>
-                                <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-800">
-                                    {{ ucfirst(str_replace('_', ' ', $order->status)) }}
-                                </span>
+                                @if($order->metode_pembayaran === 'cod' && $order->status === \App\Models\Order::SELESAI)
+                                    <span class="inline-flex rounded-full bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-800">
+                                        Berhasil COD
+                                    </span>
+                                @elseif($order->status === \App\Models\Order::DIKIRIM)
+                                    <span class="inline-flex rounded-full bg-violet-100 px-4 py-2 text-xs font-bold text-violet-800">
+                                        Sedang Dikirim
+                                    </span>
+                                @elseif($order->metode_pembayaran === 'cod' && $order->status === \App\Models\Order::MENUNGGU_PEMBAYARAN)
+                                    <span class="inline-flex rounded-full bg-amber-100 px-4 py-2 text-xs font-bold text-amber-800">
+                                        Menunggu Pengiriman COD
+                                    </span>
+                                @else
+                                    <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-800">
+                                        {{ ucfirst(str_replace('_', ' ', $order->status)) }}
+                                    </span>
+                                @endif
                             </div>
                         </div>
 
@@ -108,9 +122,9 @@
                             </div>
                         </div>
 
-                        {{-- FORM PENGIRIMAN --}}
+                        {{-- FORM PENGIRIMAN QRIS / TRANSFER --}}
                         @if(
-                            ($order->metode_pembayaran === 'qris' || $order->metode_pembayaran === 'transfer')
+                            in_array($order->metode_pembayaran, ['qris', 'transfer'], true)
                             && $order->status === \App\Models\Order::DIBAYAR
                             && $order->payment
                             && $order->payment->status === \App\Models\Payment::DIBAYAR
@@ -123,28 +137,23 @@
                                 @method('PATCH')
 
                                 <h5 class="mb-4 font-bold text-blue-950">
-                                    📦 Informasi Pengiriman
+                                    Informasi Pengiriman
                                 </h5>
 
                                 <div class="grid gap-4 sm:grid-cols-2">
-
                                     <div>
                                         <label class="mb-2 block text-sm font-semibold text-slate-700">
                                             Nama Kurir / Ekspedisi
                                         </label>
 
-                                        <select name="kurir"
-                                                required
-                                                class="w-full rounded-xl border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                        <select name="kurir" required
+                                                class="w-full rounded-xl border-slate-300 text-sm">
                                             <option value="">Pilih kurir</option>
                                             <option value="JNE">JNE</option>
                                             <option value="J&T Express">J&T Express</option>
                                             <option value="SiCepat">SiCepat</option>
                                             <option value="AnterAja">AnterAja</option>
                                             <option value="Pos Indonesia">Pos Indonesia</option>
-                                            <option value="GoSend">GoSend</option>
-                                            <option value="GrabExpress">GrabExpress</option>
-                                            <option value="Kurir Toko">Kurir Toko</option>
                                         </select>
                                     </div>
 
@@ -153,23 +162,21 @@
                                             Nomor Resi
                                         </label>
 
-                                        <input type="text"
-                                               name="nomor_resi"
-                                               required
-                                               maxlength="100"
+                                        <input type="text" name="nomor_resi"
+                                               required maxlength="100"
                                                placeholder="Masukkan nomor resi"
-                                               class="w-full rounded-xl border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                               class="w-full rounded-xl border-slate-300 text-sm">
                                     </div>
-
                                 </div>
 
                                 <button type="submit"
                                         onclick="return confirm('Apakah barang benar-benar sudah diserahkan kepada kurir?')"
-                                        class="mt-5 w-full rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 sm:w-auto">
+                                        class="mt-5 w-full rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800 sm:w-auto">
                                     Kirim Pesanan
                                 </button>
                             </form>
 
+                        {{-- FORM PENGIRIMAN COD --}}
                         @elseif(
                             $order->metode_pembayaran === 'cod'
                             && $order->status === \App\Models\Order::MENUNGGU_PEMBAYARAN
@@ -182,11 +189,11 @@
                                 @method('PATCH')
 
                                 <h5 class="mb-2 font-bold text-blue-950">
-                                    📦 Informasi Pengiriman COD
+                                    Informasi Pengiriman COD
                                 </h5>
 
                                 <p class="mb-4 text-sm text-slate-600">
-                                    Pesanan menggunakan metode COD. Masukkan kurir dan nomor resi sebelum mengirim barang.
+                                    Pembayaran dilakukan saat barang diterima. Masukkan kurir dan nomor resi untuk memproses pengiriman.
                                 </p>
 
                                 <div class="grid gap-4 sm:grid-cols-2">
@@ -195,8 +202,7 @@
                                             Nama Kurir / Ekspedisi
                                         </label>
 
-                                        <select name="kurir"
-                                                required
+                                        <select name="kurir" required
                                                 class="w-full rounded-xl border-slate-300 text-sm">
                                             <option value="">Pilih kurir</option>
                                             <option value="JNE">JNE</option>
@@ -215,10 +221,8 @@
                                             Nomor Resi
                                         </label>
 
-                                        <input type="text"
-                                               name="nomor_resi"
-                                               required
-                                               maxlength="100"
+                                        <input type="text" name="nomor_resi"
+                                               required maxlength="100"
                                                placeholder="Masukkan nomor resi"
                                                class="w-full rounded-xl border-slate-300 text-sm">
                                     </div>
@@ -231,6 +235,7 @@
                                 </button>
                             </form>
 
+                        {{-- PESANAN DIKIRIM ATAU SELESAI --}}
                         @elseif(in_array($order->status, [
                             \App\Models\Order::DIKIRIM,
                             \App\Models\Order::SELESAI
@@ -254,6 +259,18 @@
                                         {{ $order->dikirim_pada->format('d M Y, H:i') }}
                                     </p>
                                 @endif
+
+                                @if($order->metode_pembayaran === 'cod' && $order->status === \App\Models\Order::SELESAI)
+                                    <div class="mt-4 rounded-xl border border-emerald-200 bg-white p-4">
+                                        <p class="font-extrabold text-emerald-700">
+                                            Berhasil COD!
+                                        </p>
+                                        <p class="mt-1 text-sm text-slate-600">
+                                            Pembeli telah mengonfirmasi penerimaan barang dan pembayaran COD.
+                                            Barang berhasil terjual.
+                                        </p>
+                                    </div>
+                                @endif
                             </div>
 
                         @else
@@ -263,7 +280,6 @@
                         @endif
 
                     </div>
-
                 @empty
                     <div class="rounded-3xl border border-blue-200 bg-blue-50 px-6 py-16 text-center">
                         <div class="mb-4 text-5xl">📦</div>
