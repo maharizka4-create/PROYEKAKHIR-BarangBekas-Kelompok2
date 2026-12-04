@@ -46,8 +46,7 @@ class AuthenticatedSessionController extends Controller
         // Regenerasi session setelah login
         $request->session()->regenerate();
 
-        // Arahkan berdasarkan role pengguna
-        return redirect()->route('dashboard');
+        return redirect()->route($user->dashboardRoute());
     }
 
     /**
