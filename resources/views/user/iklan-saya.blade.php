@@ -300,7 +300,7 @@
                                         </p>
 
                                         <img
-                                            src="{{ asset('storage/' . $ad->bukti_pembayaran) }}"
+                                            src="{{ \Illuminate\Support\Facades\Storage::disk('supabase')->url($ad->bukti_pembayaran) }}"
                                             alt="Bukti pembayaran iklan"
                                             class="max-h-72 rounded-xl border border-indigo-200 bg-white p-2"
                                         >

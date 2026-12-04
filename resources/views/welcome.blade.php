@@ -86,14 +86,11 @@
                 return asset($image);
             }
 
-            if (file_exists(public_path('storage/' . $image))) {
-                return asset('storage/' . $image);
-            }
-
             try {
-                return \Illuminate\Support\Facades\Storage::disk('supabase')->url($image);
-            } catch (\Throwable) {
-                return asset('storage/' . $image);
+                return \Illuminate\Support\Facades\Storage::disk('supabase')
+                    ->url($image);
+            } catch (\Throwable $e) {
+                return null;
             }
         };
     @endphp

@@ -222,14 +222,14 @@
                                             </p>
                                         </div>
 
-                                        <a href="{{ asset('storage/' . $ad->bukti_pembayaran) }}"
+                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('supabase')->url($ad->bukti_pembayaran) }}"
                                            target="_blank"
                                            class="inline-block mt-3 text-blue-700 font-semibold underline">
                                             Lihat Bukti Pembayaran
                                         </a>
 
                                         <img
-                                            src="{{ asset('storage/' . $ad->bukti_pembayaran) }}"
+                                            src="{{ \Illuminate\Support\Facades\Storage::disk('supabase')->url($ad->bukti_pembayaran) }}"
                                             alt="Bukti pembayaran QRIS"
                                             class="mt-3 w-32 h-32 object-cover rounded-xl border border-slate-200"
                                         >

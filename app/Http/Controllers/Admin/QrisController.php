@@ -12,8 +12,9 @@ class QrisController extends Controller
     {
         $qris = null;
 
-        if (Storage::disk('public')->exists('pengaturan/qris.png')) {
-            $qris = asset('storage/pengaturan/qris.png'). '?v=' . Storage::disk('public')->lastModified('pengaturan/qris.png');
+        if (Storage::disk('supabase')->exists('pengaturan/qris.png')) {
+            $qris = Storage::disk('supabase')
+                ->url('pengaturan/qris.png');
         }
 
         return view('admin-keuangan.qris.index', compact('qris'));
@@ -30,10 +31,22 @@ class QrisController extends Controller
             ],
         ]);
 
-        Storage::disk('public')->put(
-            'pengaturan/qris.png',
-            file_get_contents($request->file('gambar_qris')->getRealPath())
+        $disk = Storage::disk('supabase');
+        $path = 'pengaturan/qris.png';
+
+        $berhasil = $disk->put(
+            $path,
+            file_get_contents(
+                $request->file('gambar_qris')->getRealPath()
+            ),
+            'public'
         );
+
+        if (!$berhasil) {
+            return back()->withErrors([
+                'gambar_qris' => 'Gambar QRIS gagal disimpan. Silakan coba kembali.',
+            ]);
+        }
 
         return redirect()
             ->route('admin-keuangan.qris.index')

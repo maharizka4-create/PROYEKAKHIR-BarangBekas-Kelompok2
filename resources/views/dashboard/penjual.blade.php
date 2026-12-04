@@ -62,12 +62,9 @@
             return asset($path);
         }
 
-        if (file_exists(public_path('storage/' . $path))) {
-            return asset('storage/' . $path);
-        }
-
         try {
-            return \Illuminate\Support\Facades\Storage::disk('supabase')->url($path);
+            return \Illuminate\Support\Facades\Storage::disk('supabase')
+                ->url($path);
         } catch (\Throwable $e) {
             return null;
         }
