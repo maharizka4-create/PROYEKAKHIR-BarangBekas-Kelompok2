@@ -153,7 +153,7 @@ Route::middleware(['auth'])->group(function () {
     // ADMIN 1 - RIKA
     // ==================================================
 
-    Route::middleware(['role:admin'])
+    Route::middleware(['auth', 'akses.admin:admin', 'role:admin'])
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
@@ -215,7 +215,7 @@ Route::middleware(['auth'])->group(function () {
     // ADMIN 2 - MAHA (KEUANGAN)
     // ==================================================
 
-    Route::middleware(['role:admin_keuangan'])
+    Route::middleware(['auth', 'akses.admin:keuangan', 'role:admin_keuangan'])    
         ->prefix('admin-keuangan')
         ->name('admin-keuangan.')
         ->group(function () {

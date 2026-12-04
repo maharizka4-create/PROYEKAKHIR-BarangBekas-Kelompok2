@@ -16,11 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Izinkan halaman web yang sudah login memanggil API dengan sesi yang sama
         $middleware->statefulApi();
 
-        $middleware->alias([
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
-        ]);
+    $middleware->alias([
+        'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+        'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+        'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+        'akses.admin' => \App\Http\Middleware\CekAksesAdmin::class,
+    ]);
 
         $middleware->appendToGroup('web', \App\Http\Middleware\CekAkunAktif::class);
     })

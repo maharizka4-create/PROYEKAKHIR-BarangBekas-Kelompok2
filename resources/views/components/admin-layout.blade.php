@@ -385,24 +385,32 @@
         </nav>
 
         <div class="adm-bottom">
+
             <a href="{{ route('profile.edit') }}" class="adm-link">
+                <!-- Ikon Profil tetap gunakan yang lama -->
                 <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                 </svg>
                 <span class="txt">Profil</span>
             </a>
 
-            <form method="POST" action="{{ route('logout') }}">
+
+            <form method="POST" action="{{ route('logout') }}" style="width: 100%; margin: 0;">
                 @csrf
-                <button type="submit" class="adm-link">
+
+                <button type="submit" class="adm-link"
+                    style="display: flex; align-items: center; justify-content: flex-start; width: 100%; text-align: left;">
+
                     <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                     </svg>
+
                     <span class="txt">Logout</span>
                 </button>
             </form>
+
         </div>
     </aside>
 
