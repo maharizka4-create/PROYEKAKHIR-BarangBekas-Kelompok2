@@ -61,12 +61,12 @@
 
         <div class="flex justify-between items-center h-20 gap-4">
 
+            {{-- KIRI: SIDEBAR DAN LOGO --}}
             <div class="flex items-center gap-3 min-w-0">
 
                 @if (auth()->guest() || $bisaJual)
                     <button
-                    type="button"
-                    {{-- KIRI: SIDEBAR DAN LOGO --}}
+                        type="button"
                         id="sidebarToggle"
                         onclick="toggleUserSidebar()"
                         aria-label="Buka menu Aktivitas Marketplace"
@@ -131,14 +131,164 @@
                 </div>
             @endif
 
-            {{-- BAGIAN KANAN DESKTOP --}}
+            {{-- ==========================================
+                 BAGIAN KANAN - MOBILE
+            =========================================== --}}
+            <div class="flex md:hidden items-center gap-2 shrink-0">
+
+                @guest
+
+                    <a
+                        href="{{ route('login') }}"
+                        class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-blue-50 transition"
+                    >
+                        Masuk
+                    </a>
+
+                    <a
+                        href="{{ route('register') }}"
+                        class="px-3 py-2 rounded-lg text-sm font-semibold !text-white shadow-sm"
+                        style="background:#173FAE;"
+                    >
+                        Daftar
+                    </a>
+
+                @else
+
+                    <div
+                        class="relative"
+                        x-data="{ menuMobile: false }"
+                        @click.outside="menuMobile = false"
+                    >
+
+                        <button
+                            type="button"
+                            @click="menuMobile = !menuMobile"
+                            aria-label="Menu akun"
+                            class="flex items-center justify-center rounded-full border-2 border-blue-200 shadow-sm"
+                            style="background:#173FAE; width:42px; height:42px;"
+                        >
+                            @if ($fotoProfil)
+                                <img
+                                    src="{{ $fotoProfil }}"
+                                    alt="Foto profil {{ $u->name }}"
+                                    class="h-full w-full rounded-full object-cover"
+                                >
+                            @else
+                                <span class="text-sm font-extrabold text-white">
+                                    {{ $inisial }}
+                                </span>
+                            @endif
+                        </button>
+
+                        <div
+                            x-show="menuMobile"
+                            x-transition
+                            x-cloak
+                            class="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-lg z-50"
+                        >
+
+                            <div class="px-4 py-3 border-b border-slate-100">
+                                <p class="text-sm font-bold text-slate-900 truncate">
+                                    {{ $u->name }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-slate-500 truncate">
+                                    {{ $u->email }}
+                                </p>
+                            </div>
+
+                            <div class="px-2 py-2 space-y-1">
+
+                                {{-- Menu navigasi untuk admin (di desktop tampil di navbar) --}}
+                                @unless ($bisaJual)
+                                    @foreach ($menu as [$nama, $url, $aktif])
+                                        <a
+                                            href="{{ $url }}"
+                                            class="block px-3 py-2.5 rounded-lg text-sm font-semibold transition
+                                            {{ $aktif ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-blue-50' }}"
+                                        >
+                                            {{ $nama }}
+                                        </a>
+                                    @endforeach
+
+                                    <a
+                                        href="{{ route('dashboard') }}"
+                                        class="block px-3 py-2.5 rounded-lg text-sm font-semibold text-white text-center"
+                                        style="background:#173FAE;"
+                                    >
+                                        Dashboard
+                                    </a>
+                                @endunless
+
+                                <a
+                                    href="{{ route('profile.edit') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-blue-50 transition"
+                                >
+                                    <svg
+                                        width="17"
+                                        height="17"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <circle cx="12" cy="8" r="4"/>
+                                        <path d="M5 21a7 7 0 0 1 14 0"/>
+                                    </svg>
+                                    Profil Saya
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ route('logout') }}"
+                                    class="border-t border-slate-100 pt-2 mt-2"
+                                >
+                                    @csrf
+
+                                    <button
+                                        type="submit"
+                                        class="flex w-full items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-sm font-semibold text-red-600 hover:bg-red-50 transition"
+                                    >
+                                        <svg
+                                            width="17"
+                                            height="17"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        >
+                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                            <path d="M16 17l5-5-5-5"/>
+                                            <path d="M21 12H9"/>
+                                        </svg>
+                                        Logout
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                @endguest
+
+            </div>
+
+            {{-- ==========================================
+                 BAGIAN KANAN - DESKTOP
+            =========================================== --}}
             <div class="hidden md:flex items-center gap-3 shrink-0">
 
                 @guest
 
                     <a
                         href="{{ route('login') }}"
-                        class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-white-700 transition"
+                        class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition"
                     >
                         Masuk
                     </a>

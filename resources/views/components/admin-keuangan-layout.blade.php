@@ -175,8 +175,23 @@
             border-radius: 10px;
         }
 
+        /* TOMBOL HAMBURGER & OVERLAY (disembunyikan di desktop) */
+        .burger {
+            display: none;
+            background: none;
+            border: 0;
+            padding: 6px;
+            margin-right: 8px;
+            cursor: pointer;
+            color: #172554;
+        }
+
+        .overlay {
+            display: none;
+        }
+
         /* RESPONSIVE MOBILE */
-        @media (max-width: 768px) {
+        @media (max-width: 1023px) {
             html, body {
                 height: auto;
                 overflow: auto;
@@ -186,19 +201,30 @@
                 height: auto;
                 min-height: 100vh;
                 overflow: visible;
-                flex-direction: column;
             }
 
+            /* sidebar jadi drawer */
             .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-                min-height: auto;
-                overflow: visible;
+                height: 100dvh;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
             }
 
-            .sidebar nav {
-                padding-bottom: 16px;
+            .sidebar.buka {
+                transform: translateX(0);
+                box-shadow: 0 0 30px rgba(0,0,0,.35);
+            }
+
+            .overlay.buka {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 999;
+                background: rgba(0,0,0,.45);
+            }
+
+            .burger {
+                display: block;
             }
 
             .main-content {
@@ -210,7 +236,10 @@
             }
 
             .topbar {
-                padding: 16px;
+                position: sticky;
+                top: 0;
+                z-index: 20;
+                padding: 12px 16px;
                 min-height: 70px;
             }
 
@@ -229,8 +258,11 @@
 
 <div class="admin-wrapper">
 
+    {{-- OVERLAY (area gelap di belakang drawer, mobile) --}}
+    <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+
     {{-- SIDEBAR --}}
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
 
         {{-- LOGO --}}
         <div class="sidebar-brand">
@@ -329,37 +361,30 @@
 
                 {{-- MENU VERIFIKASI IKLAN --}}
                 <a href="{{ route('admin-keuangan.verifikasi-iklan.index') }}"
-                class="flex items-center gap-3 px-4 py-3 rounded-xl
-                {{ request()->routeIs('admin-keuangan.verifikasi-iklan.*')
-                    ? 'bg-white text-blue-800 font-bold'
-                    : 'text-white hover:bg-blue-800' }}">
-
-                <svg xmlns="http://www.w3.org/2000/svg"
-                    width="20" height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="w-5 h-5 flex-shrink-0">
-                    <rect x="3" y="5" width="18" height="14" rx="2"/>
-                    <path d="M3 10h18"/>
-                    <path d="m9 15 2 2 4-4"/>
-                </svg>
-
-                <span>Verifikasi Iklan</span>
-                </a>
-                
-                {{-- LAPORAN IKLAN --}}
-                <a href="{{ route('admin-keuangan.laporan-iklan.index') }}"
-                class="nav-link {{ request()->routeIs('admin-keuangan.laporan-iklan.*') ? 'nav-active' : '' }}">
+                   class="nav-link {{ request()->routeIs('admin-keuangan.verifikasi-iklan.*') ? 'nav-active' : '' }}">
 
                     <svg class="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        stroke-width="2">
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24"
+                         stroke-width="2">
+                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                        <path d="M3 10h18"/>
+                        <path d="m9 15 2 2 4-4"/>
+                    </svg>
+
+                    <span>Verifikasi Iklan</span>
+                </a>
+
+                {{-- LAPORAN IKLAN --}}
+                <a href="{{ route('admin-keuangan.laporan-iklan.index') }}"
+                   class="nav-link {{ request()->routeIs('admin-keuangan.laporan-iklan.*') ? 'nav-active' : '' }}">
+
+                    <svg class="w-5 h-5"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24"
+                         stroke-width="2">
 
                         <path d="M3 3v18h18"/>
                         <path d="M8 15l4-4 4 4 5-7"/>
@@ -439,14 +464,29 @@
         {{-- HEADER --}}
         <header class="topbar">
 
-            <div>
-                <p class="text-xs text-slate-400">
-                    SEKENOVA / Admin Keuangan
-                </p>
+            <div class="flex items-center">
 
-                <h2 class="font-bold text-slate-800 text-lg">
-                    {{ $header }}
-                </h2>
+                {{-- TOMBOL HAMBURGER (hanya tampil di mobile) --}}
+                <button type="button"
+                        class="burger"
+                        onclick="toggleSidebar(true)"
+                        aria-label="Buka menu">
+                    <svg width="24" height="24" fill="none" stroke="currentColor"
+                         stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <div>
+                    <p class="text-xs text-slate-400">
+                        SEKENOVA / Admin Keuangan
+                    </p>
+
+                    <h2 class="font-bold text-slate-800 text-lg">
+                        {{ $header }}
+                    </h2>
+                </div>
+
             </div>
 
             {{-- PROFIL DI HEADER --}}
@@ -514,6 +554,13 @@
     </main>
 
 </div>
+
+<script>
+    function toggleSidebar(open) {
+        document.getElementById('sidebar').classList.toggle('buka', open);
+        document.getElementById('overlay').classList.toggle('buka', open);
+    }
+</script>
 
 </body>
 </html>
