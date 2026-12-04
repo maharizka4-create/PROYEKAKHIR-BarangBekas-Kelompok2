@@ -138,14 +138,14 @@
 
                     <a
                         href="{{ route('login') }}"
-                        class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition"
+                        class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-white-700 transition"
                     >
                         Masuk
                     </a>
 
                     <a
                         href="{{ route('register') }}"
-                        class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition hover:opacity-95 shadow-sm"
+                        class="px-5 py-2.5 rounded-xl text-sm font-semibold !text-white transition hover:opacity-95 shadow-sm"
                         style="background:#173FAE;"
                     >
                         Daftar
