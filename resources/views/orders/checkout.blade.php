@@ -189,19 +189,6 @@
                             </div>
                         </section>
 
-                        {{-- JUMLAH TETAP SATU --}}
-                        <section class="checkout-card">
-                            <div class="checkout-card-body">
-                                <h3 class="text-lg font-bold mb-3">Jumlah Pembelian</h3>
-                                <p class="text-sm text-slate-600">
-                                    1 barang
-                                </p>
-                                <p class="text-xs text-slate-500 mt-2">
-                                    Setiap transaksi checkout hanya dapat membeli satu barang.
-                                </p>
-                            </div>
-                        </section>
-
                         {{-- ALAMAT PENGIRIMAN --}}
                         <section class="checkout-card">
                             <div class="checkout-card-body">
@@ -262,11 +249,6 @@
                                     <strong>
                                         Rp{{ number_format($product->price, 0, ',', '.') }}
                                     </strong>
-                                </div>
-
-                                <div class="summary-row">
-                                    <span>Jumlah Barang</span>
-                                    <strong>1</strong>
                                 </div>
 
                                 <div class="summary-total">
