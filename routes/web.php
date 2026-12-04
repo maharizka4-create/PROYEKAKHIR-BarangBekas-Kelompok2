@@ -398,3 +398,17 @@ Route::middleware(['auth'])->group(function () {
 // ======================================================
 
 require __DIR__ . '/auth.php';
+
+Route::get('/__session-debug', function () {
+    session()->put('_session_probe', time());
+
+    return response()->json([
+        'session_driver' => config('session.driver'),
+        'session_cookie' => config('session.cookie'),
+        'session_secure' => config('session.secure'),
+        'session_same_site' => config('session.same_site'),
+        'session_domain' => config('session.domain'),
+        'session_connection' => config('session.connection'),
+        'session_started' => session()->isStarted(),
+    ]);
+});
