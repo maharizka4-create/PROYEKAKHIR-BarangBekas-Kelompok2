@@ -61,8 +61,7 @@ class ProductController extends Controller
 
         $data['user_id'] = $request->user()->id;
 
-        // Nilai internal untuk kompatibilitas kolom database lama.
-        // Pengguna tidak perlu mengisi stok.
+        // Nilai internal untuk kompatibilitas database lama.
         $data['stock'] = 1;
 
         // Barang baru menunggu persetujuan Admin 1.
@@ -71,10 +70,7 @@ class ProductController extends Controller
         // Upload foto ke Supabase Storage.
         if ($request->hasFile('foto')) {
             $data['image'] = Storage::disk('supabase')
-                ->putFile(
-                    'products',
-                    $request->file('foto')
-                );
+                ->putFile('products', $request->file('foto'));
         }
 
         Product::create($data);
@@ -127,23 +123,19 @@ class ProductController extends Controller
 
         $fotoLama = $product->image;
 
-        // Upload foto baru jika diganti.
         if ($request->hasFile('foto')) {
             $data['image'] = Storage::disk('supabase')
-                ->putFile(
-                    'products',
-                    $request->file('foto')
-                );
+                ->putFile('products', $request->file('foto'));
         }
 
         // Barang yang diedit diperiksa ulang Admin 1.
         $data['status'] = Product::MENUNGGU;
         $data['alasan_penolakan'] = null;
 
-        // Kolom stock tidak diubah saat update.
+        // Stok tidak diubah saat update.
         $product->update($data);
 
-        // Hapus foto lama setelah update berhasil.
+        // Hapus foto lama setelah foto baru berhasil diunggah.
         if (
             $request->hasFile('foto')
             && $fotoLama
@@ -168,7 +160,6 @@ class ProductController extends Controller
     ): RedirectResponse {
         $this->authorizeOwner($request, $product);
 
-        // Barang yang pernah dipesan tidak boleh dihapus.
         if (
             OrderItem::query()
                 ->where('product_id', $product->id)
@@ -182,7 +173,6 @@ class ProductController extends Controller
                 );
         }
 
-        // Hapus foto dari Supabase.
         if (
             $product->image
             && !str_starts_with($product->image, 'images/')
@@ -198,66 +188,275 @@ class ProductController extends Controller
             ->with('success', 'Barang berhasil dihapus.');
     }
 
- 
-    // VALIDASI FORM
-    private function validasi(Request $request): array
-    {
-        $daftarSubkategori = [
+    /*
+    |--------------------------------------------------------------------------
+    | OTOMATISASI SUBKATEGORI CERDAS
+    |--------------------------------------------------------------------------
+    */
+
+    private function tentukanSubkategori(
+        string $category,
+        string $nama,
+        string $deskripsi
+    ): string {
+
+        $aturan = [
+
+            // =========================
+            // PAKAIAN
+            // =========================
             'Pakaian' => [
-                'Baju',
-                'Celana',
-                'Rok',
-                'Sepatu',
-                'Tas',
-                'Jaket',
+                'Sepatu' => [
+                    'sepatu', 'sneakers', 'sneaker',
+                    'heels', 'high heels', 'flat shoes',
+                    'sandal', 'boots', 'loafers',
+                    'running shoes', 'sport shoes',
+                ],
+
+                'Celana' => [
+                    'celana', 'jeans', 'jins',
+                    'chino', 'legging', 'shorts',
+                    'cargo pants', 'trousers',
+                    'jogger pants', 'kulot',
+                ],
+
+                'Rok' => [
+                    'rok', 'skirt', 'mini skirt',
+                    'maxi skirt', 'pleated skirt',
+                ],
+
+                'Tas' => [
+                    'tas', 'handbag', 'backpack',
+                    'ransel', 'tote bag', 'sling bag',
+                    'shoulder bag', 'waist bag',
+                    'crossbody bag', 'clutch',
+                ],
+
+                'Jaket' => [
+                    'jaket', 'hoodie', 'sweater',
+                    'cardigan', 'coat', 'blazer',
+                    'windbreaker', 'outerwear',
+                ],
+
+                'Baju' => [
+                    'baju', 'kaos', 'kemeja',
+                    'shirt', 'tshirt', 'blouse',
+                    'dress', 'gamis', 'polo shirt',
+                    'atasan', 'jersey', 'tank top',
+                ],
             ],
 
+            // =========================
+            // ELEKTRONIK
+            // =========================
             'Elektronik' => [
-                'HP',
-                'Laptop',
-                'Tablet',
-                'Komputer',
-                'Aksesori Elektronik',
+                'HP' => [
+                    'hp', 'handphone', 'smartphone',
+                    'iphone', 'samsung galaxy',
+                    'xiaomi', 'redmi', 'oppo',
+                    'vivo', 'realme', 'infinix',
+                    'ponsel', 'poco', 'google pixel',
+                ],
+
+                'Laptop' => [
+                    'laptop', 'notebook', 'macbook',
+                    'chromebook', 'vivobook',
+                    'thinkpad', 'ideapad',
+                ],
+
+                'Tablet' => [
+                    'tablet', 'ipad', 'galaxy tab',
+                    'tab samsung',
+                ],
+
+                'Komputer' => [
+                    'komputer', 'desktop pc',
+                    'pc rakitan', 'personal computer',
+                    'monitor pc', 'cpu komputer',
+                ],
+
+                'Aksesori Elektronik' => [
+                    'charger', 'headset', 'earphone',
+                    'headphone', 'mouse', 'keyboard',
+                    'powerbank', 'kabel data',
+                    'speaker', 'webcam', 'flashdisk',
+                    'adaptor', 'usb hub', 'smartwatch',
+                    'controller game',
+                ],
             ],
 
+            // =========================
+            // KENDARAAN
+            // =========================
             'Kendaraan' => [
-                'Mobil',
-                'Motor',
-                'Sepeda',
+                'Mobil' => [
+                    'mobil', 'avanza', 'brio',
+                    'fortuner', 'civic', 'innova',
+                    'pajero', 'sedan', 'suv',
+                    'mpv', 'pickup',
+                ],
+
+                'Motor' => [
+                    'motor', 'scoopy', 'vario',
+                    'beat', 'nmax', 'aerox',
+                    'vespa', 'matic', 'motor sport',
+                    'supra x', 'suzuki satria',
+                ],
+
+                'Sepeda' => [
+                    'sepeda', 'bmx', 'mtb',
+                    'mountain bike', 'road bike',
+                    'sepeda lipat', 'sepeda gunung',
+                ],
             ],
 
+            // =========================
+            // BUKU
+            // =========================
             'Buku' => [
-                'Novel',
-                'Komik',
-                'Buku Pelajaran',
-                'Buku Pengetahuan',
+                'Novel' => [
+                    'novel', 'fiksi', 'romance',
+                    'thriller', 'fantasi',
+                    'novel sejarah',
+                ],
+
+                'Komik' => [
+                    'komik', 'manga', 'manhwa',
+                    'comic', 'graphic novel',
+                ],
+
+                'Buku Pelajaran' => [
+                    'buku pelajaran', 'buku sekolah',
+                    'buku kuliah', 'modul pelajaran',
+                    'lks', 'buku matematika',
+                    'buku bahasa',
+                ],
+
+                'Buku Pengetahuan' => [
+                    'buku pengetahuan', 'ensiklopedia',
+                    'referensi', 'kamus',
+                    'buku sejarah', 'buku psikologi',
+                    'buku bisnis',
+                ],
             ],
 
+            // =========================
+            // PERALATAN OLAHRAGA
+            // =========================
             'Peralatan Olahraga' => [
-                'Sepak Bola',
-                'Basket',
-                'Badminton',
-                'Fitness',
-                'Peralatan Olahraga Lainnya',
+                'Badminton' => [
+                    'badminton', 'raket',
+                    'shuttlecock', 'kok',
+                    'bulu tangkis',
+                ],
+
+                'Sepak Bola' => [
+                    'sepak bola', 'bola sepak',
+                    'jersey bola', 'sepatu bola',
+                    'futsal', 'bola futsal',
+                ],
+
+                'Basket' => [
+                    'basket', 'bola basket',
+                    'jersey basket', 'ring basket',
+                ],
+
+                'Fitness' => [
+                    'fitness', 'dumbbell',
+                    'barbel', 'treadmill',
+                    'gym', 'matras olahraga',
+                    'resistance band',
+                ],
+
+                'Peralatan Olahraga Lainnya' => [
+                    'renang', 'voli', 'yoga',
+                    'tenis', 'golf',
+                ],
             ],
         ];
 
-        $kategori = $request->input('category');
+        // Kategori tidak ditemukan.
+        if (!isset($aturan[$category])) {
+            return 'Lainnya';
+        }
 
-        $pilihanSubkategori = $daftarSubkategori[$kategori] ?? [];
+        // Nama barang diberi bobot lebih tinggi.
+        $teksNama = $this->normalisasiTeks($nama);
+        $teksDeskripsi = $this->normalisasiTeks($deskripsi);
 
+        $skorTertinggi = 0;
+        $hasil = 'Lainnya';
+
+        foreach ($aturan[$category] as $subkategori => $keywords) {
+
+            $skor = 0;
+
+            foreach ($keywords as $keyword) {
+
+                $keyword = $this->normalisasiTeks($keyword);
+
+                $pola = ' ' . $keyword . ' ';
+
+                // Nama barang: bobot 3.
+                $jumlahNama = substr_count(
+                    ' ' . $teksNama . ' ',
+                    $pola
+                );
+
+                $skor += $jumlahNama * 3;
+
+                // Deskripsi: bobot 1.
+                $jumlahDeskripsi = substr_count(
+                    ' ' . $teksDeskripsi . ' ',
+                    $pola
+                );
+
+                $skor += $jumlahDeskripsi;
+
+                // Bonus kecil untuk frasa yang lebih spesifik.
+                if ($jumlahNama > 0 || $jumlahDeskripsi > 0) {
+                    $skor += strlen($keyword) / 1000;
+                }
+            }
+
+            // Ambil subkategori dengan skor tertinggi.
+            if ($skor > $skorTertinggi) {
+                $skorTertinggi = $skor;
+                $hasil = $subkategori;
+            }
+        }
+
+        return $hasil;
+    }
+
+    // NORMALISASI TEKS
+    private function normalisasiTeks(string $teks): string
+    {
+        $teks = mb_strtolower($teks, 'UTF-8');
+
+        $teks = preg_replace(
+            '/[^\p{L}\p{N}]+/u',
+            ' ',
+            $teks
+        );
+
+        return trim($teks);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDASI FORM
+    |--------------------------------------------------------------------------
+    */
+
+    private function validasi(Request $request): array
+    {
         return $request->validate([
             'category' => [
                 'required',
                 'string',
                 Rule::exists('categories', 'name'),
-            ],
-
-            'subcategory' => [
-                'required',
-                'string',
-                'max:100',
-                Rule::in($pilihanSubkategori),
             ],
 
             'nama' => [
@@ -291,25 +490,40 @@ class ProductController extends Controller
         ]);
     }
 
-    // MAPPING INPUT KE DATABASE
+    /*
+    |--------------------------------------------------------------------------
+    | MAPPING INPUT KE DATABASE
+    |--------------------------------------------------------------------------
+    */
+
     private function mapData(array $validated): array
     {
         $categoryId = Category::query()
             ->where('name', $validated['category'])
             ->value('id');
 
+        $subcategory = $this->tentukanSubkategori(
+            $validated['category'],
+            $validated['nama'],
+            $validated['deskripsi']
+        );
+
         return [
             'category_id' => $categoryId,
             'category' => $validated['category'],
-            'subcategory' => $validated['subcategory'],
+            'subcategory' => $subcategory,
             'name' => $validated['nama'],
             'description' => $validated['deskripsi'],
             'condition' => $validated['kondisi'],
             'price' => $validated['harga'],
         ];
     }
+    /*
+    |--------------------------------------------------------------------------
+    | KEAMANAN KEPEMILIKAN BARANG
+    |--------------------------------------------------------------------------
+    */
 
-    // KEAMANAN KEPEMILIKAN BARANG
     private function authorizeOwner(
         Request $request,
         Product $product

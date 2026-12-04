@@ -47,31 +47,6 @@
         @enderror
     </div>
 
-    {{-- SUBKATEGORI --}}
-    <div>
-        <label class="{{ $label }}">
-            Subkategori Barang <span class="text-red-500">*</span>
-        </label>
-
-        <select
-            name="subcategory"
-            id="subcategory"
-            class="{{ $input }}"
-            required
-            disabled
-        >
-            <option value="">Pilih subkategori barang</option>
-        </select>
-
-        @error('subcategory')
-            <p class="{{ $error }}">{{ $message }}</p>
-        @enderror
-
-        <p class="mt-2 text-xs text-slate-500">
-            Pilih kategori utama terlebih dahulu untuk menampilkan subkategori.
-        </p>
-    </div>
-
     {{-- NAMA BARANG --}}
     <div>
         <label class="{{ $label }}">Nama Barang <span class="text-red-500">*</span></label>
@@ -124,6 +99,109 @@
             <p class="{{ $error }}">{{ $message }}</p>
         @enderror
     </div>
+
+    {{-- DETEKSI SUBKATEGORI OTOMATIS --}}
+    <div class="rounded-2xl border border-blue-200 bg-blue-50 p-5">
+        <div class="mb-3">
+            <p class="font-bold text-blue-950">
+                Klasifikasi Subkategori Otomatis
+            </p>
+            <p class="text-xs text-slate-600">
+                Sistem akan mengenali jenis barang berdasarkan nama dan deskripsi.
+            </p>
+        </div>
+
+        <button type="button"
+            id="btnDeteksi"
+            class="rounded-xl bg-blue-900 px-5 py-3 text-sm font-bold text-white hover:bg-blue-950">
+            Deteksi Subkategori
+        </button>
+
+        <div id="hasilDeteksi"
+            class="mt-4 hidden rounded-xl border border-blue-200 bg-white p-4">
+            <p class="text-xs text-slate-500">Hasil klasifikasi:</p>
+            <p id="hasilKategori"
+                class="mt-1 text-lg font-extrabold text-blue-900"></p>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('btnDeteksi').addEventListener('click', function () {
+        const nama = document.querySelector('[name="nama"]').value.toLowerCase();
+        const deskripsi = document.querySelector('[name="deskripsi"]').value.toLowerCase();
+        const kategori = document.querySelector('[name="category"]').value;
+
+        const teks = nama + ' ' + deskripsi;
+
+        const aturan = {
+            'Pakaian': {
+                'Sepatu': ['sepatu', 'sneakers', 'sandal', 'boots'],
+                'Celana': ['celana', 'jeans', 'jins', 'chino'],
+                'Rok': ['rok', 'skirt'],
+                'Tas': ['tas', 'backpack', 'ransel', 'handbag'],
+                'Jaket': ['jaket', 'hoodie', 'sweater', 'cardigan'],
+                'Baju': ['baju', 'kaos', 'kemeja', 'blouse', 'dress']
+            },
+            'Elektronik': {
+                'HP': ['hp', 'handphone', 'smartphone', 'iphone', 'samsung galaxy'],
+                'Laptop': ['laptop', 'macbook', 'notebook'],
+                'Tablet': ['tablet', 'ipad'],
+                'Komputer': ['komputer', 'desktop', 'pc rakitan'],
+                'Aksesori Elektronik': ['charger', 'headset', 'mouse', 'keyboard', 'powerbank']
+            },
+            'Kendaraan': {
+                'Mobil': ['mobil', 'avanza', 'brio', 'fortuner'],
+                'Motor': ['motor', 'vario', 'beat', 'scoopy', 'nmax'],
+                'Sepeda': ['sepeda', 'bmx', 'mtb']
+            },
+            'Buku': {
+                'Novel': ['novel', 'fiksi'],
+                'Komik': ['komik', 'manga', 'manhwa'],
+                'Buku Pelajaran': ['buku pelajaran', 'modul', 'lks'],
+                'Buku Pengetahuan': ['ensiklopedia', 'kamus', 'referensi']
+            },
+            'Peralatan Olahraga': {
+                'Badminton': ['badminton', 'raket', 'shuttlecock', 'bulu tangkis'],
+                'Sepak Bola': ['sepak bola', 'futsal', 'bola sepak'],
+                'Basket': ['basket', 'bola basket'],
+                'Fitness': ['fitness', 'dumbbell', 'barbel', 'treadmill']
+            }
+        };
+
+        if (!nama.trim() || !kategori) {
+            alert('Isi nama barang dan pilih kategori terlebih dahulu.');
+            return;
+        }
+
+        let hasil = 'Lainnya';
+        let skorTertinggi = 0;
+
+        const daftar = aturan[kategori] || {};
+
+        for (const [subkategori, keywords] of Object.entries(daftar)) {
+            let skor = 0;
+
+            keywords.forEach(keyword => {
+                const pola = new RegExp(
+                    '(^|[^a-z0-9])' + keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)',
+                    'i'
+                );
+
+                if (pola.test(nama)) skor += 3;
+                if (pola.test(deskripsi)) skor += 1;
+            });
+
+            if (skor > skorTertinggi) {
+                skorTertinggi = skor;
+                hasil = subkategori;
+            }
+        }
+
+        document.getElementById('hasilKategori').textContent = hasil;
+        document.getElementById('hasilDeteksi').classList.remove('hidden');
+    });
+    </script>
+
 
     {{-- HARGA --}}
     <div>
@@ -208,76 +286,3 @@
     </div>
 
 </div>
-
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const categorySelect = document.querySelector('select[name="category"]');
-    const subcategorySelect = document.getElementById('subcategory');
-
-    const subcategories = {
-        'Pakaian': [
-            'Baju',
-            'Celana',
-            'Rok',
-            'Sepatu',
-            'Tas',
-            'Jaket'
-        ],
-        'Elektronik': [
-            'HP',
-            'Laptop',
-            'Tablet',
-            'Komputer',
-            'Aksesori Elektronik'
-        ],
-        'Kendaraan': [
-            'Mobil',
-            'Motor',
-            'Sepeda'
-        ],
-        'Buku': [
-            'Novel',
-            'Komik',
-            'Buku Pelajaran',
-            'Buku Pengetahuan'
-        ],
-        'Peralatan Olahraga': [
-            'Sepak Bola',
-            'Basket',
-            'Badminton',
-            'Fitness',
-            'Peralatan Olahraga Lainnya'
-        ]
-    };
-
-    const selectedSubcategory = @json(
-        old('subcategory', $product->subcategory ?? '')
-    );
-
-    function updateSubcategories(selected = '') {
-        const category = categorySelect.value;
-        const options = subcategories[category] || [];
-
-        subcategorySelect.innerHTML =
-            '<option value="">Pilih subkategori barang</option>';
-
-        subcategorySelect.disabled = options.length === 0;
-
-        options.forEach(function (item) {
-            const option = document.createElement('option');
-            option.value = item;
-            option.textContent = item;
-            option.selected = item === selected;
-
-            subcategorySelect.appendChild(option);
-        });
-    }
-
-    categorySelect.addEventListener('change', function () {
-        updateSubcategories();
-    });
-
-    updateSubcategories(selectedSubcategory);
-});
-</script>
