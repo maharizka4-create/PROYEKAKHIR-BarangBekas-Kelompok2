@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class ProductController extends Controller
 {
@@ -40,12 +41,12 @@ class ProductController extends Controller
     // FORM TAMBAH BARANG
     public function create(): View
     {
-        $product = new Product();
-
+        
         $categories = Category::query()
-            ->orderBy('name')
+        ->orderBy('name')
             ->get();
 
+        $product = new Product();
         return view(
             'penjual.products.create',
             compact('product', 'categories')
@@ -55,7 +56,8 @@ class ProductController extends Controller
     // SIMPAN BARANG
     public function store(Request $request): RedirectResponse
     {
-        $validated = $this->validasi($request);
+        // Saat tambah barang, foto wajib diunggah.
+        $validated = $this->validasi($request, true);
 
         $data = $this->mapData($validated);
 
@@ -68,12 +70,25 @@ class ProductController extends Controller
         $data['status'] = Product::MENUNGGU;
 
         // Upload foto ke Supabase Storage.
+        $pathFoto = null;
+
         if ($request->hasFile('foto')) {
-            $data['image'] = Storage::disk('supabase')
+            $pathFoto = Storage::disk('supabase')
                 ->putFile('products', $request->file('foto'));
+
+            $data['image'] = $pathFoto;
         }
 
-        Product::create($data);
+        try {
+            Product::create($data);
+        } catch (Throwable $e) {
+            // Hindari foto yatim di storage jika simpan database gagal.
+            if ($pathFoto) {
+                Storage::disk('supabase')->delete($pathFoto);
+            }
+
+            throw $e;
+        }
 
         return redirect()
             ->route($this->productRoute($request) . '.index')
@@ -117,27 +132,39 @@ class ProductController extends Controller
     ): RedirectResponse {
         $this->authorizeOwner($request, $product);
 
-        $validated = $this->validasi($request);
+        // Saat edit, foto boleh dikosongkan (tetap pakai foto lama).
+        $validated = $this->validasi($request, false);
 
         $data = $this->mapData($validated);
 
         $fotoLama = $product->image;
+        $pathFotoBaru = null;
 
         if ($request->hasFile('foto')) {
-            $data['image'] = Storage::disk('supabase')
+            $pathFotoBaru = Storage::disk('supabase')
                 ->putFile('products', $request->file('foto'));
+
+            $data['image'] = $pathFotoBaru;
         }
 
         // Barang yang diedit diperiksa ulang Admin 1.
         $data['status'] = Product::MENUNGGU;
         $data['alasan_penolakan'] = null;
 
-        // Stok tidak diubah saat update.
-        $product->update($data);
+        try {
+            // Stok tidak diubah saat update.
+            $product->update($data);
+        } catch (Throwable $e) {
+            if ($pathFotoBaru) {
+                Storage::disk('supabase')->delete($pathFotoBaru);
+            }
+
+            throw $e;
+        }
 
         // Hapus foto lama setelah foto baru berhasil diunggah.
         if (
-            $request->hasFile('foto')
+            $pathFotoBaru
             && $fotoLama
             && !str_starts_with($fotoLama, 'images/')
             && !filter_var($fotoLama, FILTER_VALIDATE_URL)
@@ -443,51 +470,122 @@ class ProductController extends Controller
         return trim($teks);
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | VALIDASI FORM
     |--------------------------------------------------------------------------
     */
 
-    private function validasi(Request $request): array
-    {
-        return $request->validate([
-            'category' => [
-                'required',
-                'string',
-                Rule::exists('categories', 'name'),
-            ],
+    private function validasi(
+        Request $request,
+        bool $fotoWajib = false
+    ): array {
+        // Rapikan input sebelum divalidasi.
+        $request->merge([
+            'nama' => is_string($request->input('nama'))
+                ? trim(preg_replace('/\s+/u', ' ', $request->input('nama')))
+                : $request->input('nama'),
 
-            'nama' => [
-                'required',
-                'string',
-                'max:255',
-            ],
+            'deskripsi' => is_string($request->input('deskripsi'))
+                ? trim($request->input('deskripsi'))
+                : $request->input('deskripsi'),
 
-            'deskripsi' => [
-                'required',
-                'string',
-            ],
-
-            'kondisi' => [
-                'required',
-                'in:seperti_baru,baik,cukup',
-            ],
-
-            'harga' => [
-                'required',
-                'numeric',
-                'min:1',
-            ],
-
-            'foto' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:2048',
-            ],
+            // Hilangkan "Rp" dan spasi, misalnya "Rp 150000" menjadi "150000".
+            'harga' => is_string($request->input('harga'))
+                ? preg_replace('/^rp\s*|\s+/i', '', $request->input('harga'))
+                : $request->input('harga'),
         ]);
+
+        return $request->validate(
+            [
+                'category' => [
+                    'required',
+                    'string',
+                    'max:100',
+                    Rule::exists('categories', 'name'),
+                ],
+
+                'nama' => [
+                    'required',
+                    'string',
+                    'min:3',
+                    'max:255',
+                ],
+
+                'deskripsi' => [
+                    'required',
+                    'string',
+                    'min:10',
+                    'max:2000',
+                ],
+
+                'kondisi' => [
+                    'required',
+                    'string',
+                    Rule::in(['seperti_baru', 'baik', 'cukup']),
+                ],
+
+                'harga' => [
+                    'required',
+                    'integer',
+                    'min:1000',
+                    'max:1000000000',
+                ],
+
+                'foto' => [
+                    $fotoWajib ? 'required' : 'nullable',
+                    'file',
+                    'image',
+                    'mimes:jpg,jpeg,png,webp',
+                    'max:2048',
+                ],
+            ],
+            $this->pesanValidasi(),
+            $this->namaAtribut()
+        );
+    }
+
+    // PESAN ERROR BAHASA INDONESIA
+    private function pesanValidasi(): array
+    {
+        return [
+            'required' => ':attribute wajib diisi.',
+            'string' => ':attribute harus berupa teks.',
+            'integer' => ':attribute harus berupa angka bulat tanpa titik, koma, atau simbol.',
+
+            'category.exists' => 'Kategori barang yang dipilih tidak valid.',
+
+            'nama.min' => 'Nama barang minimal :min karakter.',
+            'nama.max' => 'Nama barang maksimal :max karakter.',
+
+            'deskripsi.min' => 'Deskripsi barang minimal :min karakter.',
+            'deskripsi.max' => 'Deskripsi barang maksimal :max karakter.',
+
+            'kondisi.in' => 'Kondisi barang yang dipilih tidak valid.',
+
+            'harga.min' => 'Harga minimal Rp 1.000.',
+            'harga.max' => 'Harga maksimal Rp 1.000.000.000.',
+
+            'foto.required' => 'Foto barang wajib diunggah.',
+            'foto.file' => 'Foto barang gagal diunggah, silakan coba lagi.',
+            'foto.image' => 'File yang diunggah harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'foto.max' => 'Ukuran foto maksimal 2 MB.',
+            'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukurannya tidak lebih dari 2 MB.',
+        ];
+    }
+
+    // NAMA ATRIBUT UNTUK PESAN ERROR
+    private function namaAtribut(): array
+    {
+        return [
+            'category' => 'Kategori barang',
+            'nama' => 'Nama barang',
+            'deskripsi' => 'Deskripsi barang',
+            'kondisi' => 'Kondisi barang',
+            'harga' => 'Harga barang',
+            'foto' => 'Foto barang',
+        ];
     }
 
     /*
@@ -515,9 +613,10 @@ class ProductController extends Controller
             'name' => $validated['nama'],
             'description' => $validated['deskripsi'],
             'condition' => $validated['kondisi'],
-            'price' => $validated['harga'],
+            'price' => (int) $validated['harga'],
         ];
     }
+
     /*
     |--------------------------------------------------------------------------
     | KEAMANAN KEPEMILIKAN BARANG

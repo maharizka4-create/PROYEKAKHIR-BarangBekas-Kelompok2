@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
@@ -26,18 +25,37 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
 
-            'phone' => ['required', 'string', 'max:20'],
+            // Harus diawali 08, total 12-13 digit
+            'phone' => ['required', 'regex:/^08[0-9]{10,11}$/', 'unique:users,phone'],
 
+            // Harus @gmail.com
             'email' => [
                 'required',
                 'string',
                 'lowercase',
                 'email',
                 'max:255',
+                'regex:/^[a-z0-9._%+\-]+@gmail\.com$/',
                 'unique:' . User::class,
             ],
 
-            'password' => ['required', Rules\Password::defaults()],
+            // Minimal 6 karakter
+            'password' => ['required', 'string', 'min:6'],
+        ], [
+            'name.required'     => 'Nama wajib diisi.',
+            'name.max'          => 'Nama maksimal 255 karakter.',
+
+            'phone.required'    => 'Nomor HP wajib diisi.',
+            'phone.regex'       => 'Nomor HP harus diawali 08 dan terdiri dari 12-13 digit angka.',
+            'phone.unique'      => 'Nomor HP sudah terdaftar.',
+
+            'email.required'    => 'Email wajib diisi.',
+            'email.email'       => 'Format email tidak valid.',
+            'email.regex'       => 'Email harus menggunakan @gmail.com.',
+            'email.unique'      => 'Email sudah terdaftar.',
+
+            'password.required' => 'Password wajib diisi.',
+            'password.min'      => 'Password minimal 6 karakter.',
         ]);
 
         $user = DB::transaction(function () use ($request) {
