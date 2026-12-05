@@ -396,19 +396,17 @@ Route::middleware(['auth'])->group(function () {
 // ======================================================
 // AUTENTIKASI
 // ======================================================
-    Route::get('/__cek', function () {
+    Route::get('/__cek', function (\Illuminate\Http\Request $request) {
         return response()->json([
-            'driver'         => config('session.driver'),
-            'secure_cookie'  => config('session.secure'),
-            'domain'         => config('session.domain'),
-            'app_url'        => config('app.url'),
-            'is_https'       => request()->isSecure(),
-            'host'           => request()->getHost(),
-            'login'          => auth()->check(),
-            'user_id'        => auth()->id(),
-            'session_id'     => session()->getId(),
-            'jumlah_session' => \Illuminate\Support\Facades\DB::table('sessions')->count(),
+            'login'           => auth()->check(),
+            'user_id'         => auth()->id(),
+            'is_secure'       => $request->isSecure(),
+            'host'            => $request->getHost(),
+            'url_root'        => url('/'),
+            'x_forwarded_proto' => $request->headers->get('x-forwarded-proto'),
+            'cookie_diterima' => array_keys($request->cookies->all()),
+            'nama_cookie_sesi'=> config('session.cookie'),
+            'session_id_ini'  => substr(session()->getId(), 0, 8) . '...',
         ]);
     });
-
 require __DIR__ . '/auth.php';
