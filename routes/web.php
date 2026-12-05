@@ -398,16 +398,3 @@ Route::middleware(['auth'])->group(function () {
 // ======================================================
 
 require __DIR__ . '/auth.php';
-
-
-Route::get('/__session-debug', function () {
-    session()->put('_session_probe', time());
-
-    return response()->json([
-        'session_driver' => config('session.driver'),
-        'session_started' => session()->isStarted(),
-        'session_id' => session()->getId(),
-    ])->withCookie(
-        cookie('vercel_cookie_probe', 'works', 5)
-    );
-});
