@@ -396,5 +396,19 @@ Route::middleware(['auth'])->group(function () {
 // ======================================================
 // AUTENTIKASI
 // ======================================================
+    Route::get('/__cek', function () {
+        return response()->json([
+            'driver'         => config('session.driver'),
+            'secure_cookie'  => config('session.secure'),
+            'domain'         => config('session.domain'),
+            'app_url'        => config('app.url'),
+            'is_https'       => request()->isSecure(),
+            'host'           => request()->getHost(),
+            'login'          => auth()->check(),
+            'user_id'        => auth()->id(),
+            'session_id'     => session()->getId(),
+            'jumlah_session' => \Illuminate\Support\Facades\DB::table('sessions')->count(),
+        ]);
+    });
 
 require __DIR__ . '/auth.php';
